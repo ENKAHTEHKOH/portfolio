@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portfolio — Systems & Software Engineering</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black overflow-x-hidden">
+    <!-- Fullscreen Interactive Physics Canvas -->
+    <canvas id="gravity-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Live X-Ray Telemetry HUD (Hidden until toggled) -->
+    <div
+      id="telemetry-hud"
+      class="hidden fixed bottom-4 right-4 z-50 border border-white/25 bg-black/90 backdrop-blur-md px-3 py-2 font-mono text-[11px] text-white/80 space-y-1"
+    >
+      <div class="flex justify-between gap-6"><span>SYS.FPS</span><span id="hud-fps">60</span></div>
+      <div class="flex justify-between gap-6"><span>PTR.VEC</span><span id="hud-coords">0, 0</span></div>
+      <div class="flex justify-between gap-6"><span>DILATION</span><span id="hud-dilation">1.00x</span></div>
+      <div class="flex justify-between gap-6"><span>HORIZON.T</span><span id="hud-horizon">00.0s</span></div>
+      <div class="flex justify-between gap-6"><span>NODES</span><span id="hud-nodes">0</span></div>
+    </div>
+
+    <!-- Main Architectural Grid -->
+    <div class="relative z-10 max-w-5xl mx-auto px-6 sm:px-10 min-h-screen flex flex-col justify-between">
+      <!-- Top Control Bar -->
+      <header class="py-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs tracking-wider uppercase">
+        <div class="flex items-center gap-4">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-block w-2 h-2 bg-white animate-pulse"></span>
+            <span class="font-medium text-white">BLESS // DEV</span>
+          </div>
+          <span
+            id="header-dilation"
+            title="Schwarzschild gravitational time dilation factor relative to viewport center"
+            class="hidden sm:inline-block text-[11px] text-white/45 border-l border-white/15 pl-4"
+          >
+            &Delta;&tau;/&Delta;t: 1.00x
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-force"
+            class="px-2.5 py-1 border border-white/20 hover:bg-white hover:text-black transition-colors cursor-pointer"
+          >
+            FIELD: SINGULARITY
+          </button>
+          <button
+            id="btn-cmd"
+            class="px-2.5 py-1 border border-white/20 hover:bg-white hover:text-black transition-colors cursor-pointer"
+          >
+            [ CMD // K ]
+          </button>
+          <button
+            id="btn-motion"
+            aria-pressed="false"
+            class="px-2.5 py-1 border border-white/20 hover:bg-white hover:text-black transition-colors cursor-pointer"
+          >
+            MOTION: ON
+          </button>
+          <button
+            id="btn-sound"
+            class="px-2.5 py-1 border border-white/20 hover:bg-white hover:text-black transition-colors cursor-pointer"
+          >
+            SOUND: OFF
+          </button>
+          <button
+            id="btn-xray"
+            class="px-2.5 py-1 border border-white/20 hover:bg-white hover:text-black transition-colors cursor-pointer"
+          >
+            X-RAY: OFF
+          </button>
+        </div>
+      </header>
+
+      <!-- Hero & Projects Section -->
+      <main class="py-16 sm:py-24 space-y-24">
+        <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-12">
+          <div class="space-y-6 max-w-2xl">
+            <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+              01 // IDENTITY &amp; FIRST PRINCIPLES
+            </p>
+            <h1
+              id="hero-title"
+              class="text-4xl sm:text-6xl font-medium tracking-tight leading-[1.08] text-white cursor-default"
+            >
+              Building systems from scratch to understand how things actually work.
+            </h1>
+            <p class="text-base sm:text-lg text-white/65 font-light leading-relaxed">
+              Software engineering explorer focused on computer science fundamentals, systems architecture, and tactile interfaces. Every project below is built from the ground up.
+            </p>
+
+            <!-- Interactive Skill Matrix -->
+            <div id="skills-bar" class="pt-4 flex flex-wrap gap-2 font-mono text-xs">
+              <!-- Populated dynamically by TypeScript -->
+            </div>
+          </div>
+
+          <!-- Arrival Heptapod Semantic Logogram + Interactive Synthesizer -->
+          <div class="flex flex-col items-center shrink-0 self-center lg:self-auto">
+            <div class="relative p-3 border border-white/15 bg-black/60 backdrop-blur-xs space-y-2.5">
+              <canvas id="logogram-canvas"></canvas>
+              <span
+                id="logogram-label"
+                class="block text-center font-mono text-[10px] tracking-[0.2em] text-white/45 uppercase"
+              >
+                SEMANTIC // IDENTITY
+              </span>
+
+              <!-- Real-time Semantic Input + SVG Export -->
+              <div class="flex items-center border-t border-white/15 pt-2 gap-1.5 font-mono">
+                <input
+                  id="logogram-input"
+                  type="text"
+                  maxlength="32"
+                  placeholder="Encode phrase..."
+                  class="bg-transparent border border-white/15 px-2 py-1 text-[11px] text-white w-36 focus:outline-none focus:border-white/50 placeholder:text-white/30"
+                />
+                <button
+                  id="btn-export-svg"
+                  title="Download deterministic vector SVG"
+                  class="px-2 py-1 border border-white/20 text-[10px] text-white/80 hover:bg-white hover:text-black transition-colors cursor-pointer"
+                >
+                  .SVG &darr;
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Projects Showcase -->
+        <section class="space-y-8">
+          <div class="flex items-end justify-between border-b border-white/15 pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                02 // ENGINEERED ARTIFACTS
+              </p>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">New Builds</h2>
+            </div>
+            <span id="project-count" class="font-mono text-xs text-white/50">00 INDEXED</span>
+          </div>
+
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-px bg-white/15 border border-white/15">
+            <!-- Populated dynamically by TypeScript -->
+          </div>
+        </section>
+
+        <!-- 05B // LIVE INTERACTIVE ARTIFACT DEMO: BINARY FORENSIC SANDBOX -->
+        <section class="space-y-6">
+          <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                LIVE SANDBOX // ARTIFACT 01
+              </p>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Client-Side Binary &amp; Metadata Inspector</h2>
+            </div>
+            <span class="font-mono text-xs text-white/50">100% LOCAL MEMORY // ZERO SERVER UPLOAD</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#050505]">
+            <!-- Dropzone Controls -->
+            <div
+              id="forensic-dropzone"
+              class="lg:col-span-5 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 flex flex-col justify-between gap-6 hover:bg-white/[0.02] transition-colors cursor-pointer"
+            >
+              <div class="space-y-3">
+                <span class="font-mono text-xs text-white/50">[ ARRAYBUFFER // DATAVIEW ]</span>
+                <h3 class="text-lg font-medium text-white">Drop a PNG, JPEG, PDF, or PCAP file</h3>
+                <p class="text-xs text-white/60 leading-relaxed">
+                  Inspects magic byte signatures, Big-Endian chunk lengths, PDF %%EOF revision counts, and Shannon entropy directly in browser RAM.
+                </p>
+              </div>
+
+              <div class="space-y-2.5 font-mono text-xs">
+                <input id="forensic-file-input" type="file" class="hidden" />
+                <button
+                  id="btn-select-file"
+                  type="button"
+                  class="w-full py-2.5 px-4 bg-white text-black font-semibold hover:bg-white/85 transition-colors cursor-pointer"
+                >
+                  SELECT LOCAL FILE
+                </button>
+                <button
+                  id="btn-run-synthetic"
+                  type="button"
+                  class="w-full py-2 px-4 border border-white/25 text-white/85 hover:bg-white hover:text-black transition-colors cursor-pointer"
+                >
+                  RUN SYNTHETIC ANOMALY TEST
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Forensic Telemetry Output -->
+            <div id="forensic-output" class="lg:col-span-7 p-6 sm:p-8 font-mono text-xs space-y-4 text-white/75">
+              <div class="text-white/40">
+                AWAITING BINARY INPUT... DROP ANY FILE OR TRIGGER SYNTHETIC ANOMALY TEST.
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03 // 4D Tesseract Timeline & Live Telemetry Beacon -->
+        <section class="space-y-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                03 // 4D TESSERACT &amp; TELEMETRY
+              </p>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Non-Linear Trajectory</h2>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-xs text-white/60">
+              <span class="inline-block w-1.5 h-1.5 bg-white"></span>
+              <span id="beacon-clock">PRETORIA // SAST --:--:--</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#050505]">
+            <!-- 4D Hypercube Canvas -->
+            <div class="lg:col-span-5 p-6 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-white/15">
+              <canvas id="tesseract-canvas"></canvas>
+              <span class="font-mono text-[10px] tracking-[0.2em] text-white/40 mt-2 uppercase">
+                4D HYPERCUBE // STEREOGRAPHIC PROJECTION
+              </span>
+            </div>
+
+            <!-- Interactive 4D Timeline Scrubber & Telemetry Readout -->
+            <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div class="space-y-3">
+                <div class="flex items-center justify-between font-mono text-xs">
+                  <span id="epoch-phase" class="px-2 py-0.5 bg-white text-black font-semibold text-[10px]">
+                    CURRENT
+                  </span>
+                  <span id="epoch-angle" class="text-white/45">&theta;w = 1.55 rad</span>
+                </div>
+                <h3 id="epoch-title" class="text-xl font-medium text-white">
+                  EPOCH 02 // OBSIDIAN ENGINE
+                </h3>
+                <p id="epoch-detail" class="text-sm text-white/65 leading-relaxed">
+                  Engineered 60fps Hookean physics, Web Audio DSP, and 4D spatial telemetry.
+                </p>
+              </div>
+
+              <!-- Scrub Slider -->
+              <div class="space-y-2 pt-4 border-t border-white/10">
+                <div class="flex justify-between font-mono text-[10px] text-white/45 uppercase">
+                  <span>T-MINUS (PAST)</span>
+                  <span>SCRUB 4D AXIS</span>
+                  <span>HORIZON (FUTURE)</span>
+                </div>
+                <input
+                  id="tesseract-scrubber"
+                  type="range"
+                  min="0"
+                  max="628"
+                  value="155"
+                  class="w-full accent-white bg-white/15 h-1 cursor-pointer"
+                />
+              </div>
+
+              <!-- Stale-While-Revalidate Telemetry Strip -->
+              <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 font-mono text-xs">
+                <div>
+                  <span class="block text-[10px] text-white/40">SYS.UPTIME</span>
+                  <span id="beacon-uptime" class="text-white">00m 00s</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-white/40">CACHE.STATE</span>
+                  <span id="beacon-cache" class="text-white">SWR // READY</span>
+                </div>
+                <div>
+                  <span class="block text-[10px] text-white/40">RENDER.BUDGET</span>
+                  <span class="text-white">16.6ms (60FPS)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Minimalist Footer -->
+      <footer class="py-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-white/50">
+        <span>BUILT WITH ZERO FRAMEWORKS // TYPESCRIPT + CANVAS + WEB AUDIO</span>
+        <div class="flex gap-6 text-white">
+          <a href="https://github.com" target="_blank" class="hover:underline interactive-tick">GITHUB &nearr;</a>
+          <a href="https://x.com" target="_blank" class="hover:underline interactive-tick">X / TWITTER &nearr;</a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Project Deep-Dive Drawer / Modal -->
+    <div
+      id="project-modal"
+      class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
+    >
+      <div class="bg-[#080808] border border-white/30 max-w-2xl w-full p-6 sm:p-8 space-y-6 relative">
+        <div class="flex items-center justify-between border-b border-white/15 pb-4">
+          <span id="modal-index" class="font-mono text-xs text-white/50">ARTIFACT // 01</span>
+          <button
+            id="modal-close"
+            class="font-mono text-xs px-2.5 py-1 border border-white/20 hover:bg-white hover:text-black transition-colors cursor-pointer"
+          >
+            [ ESC / CLOSE ]
+          </button>
+        </div>
+        <div id="modal-body" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <!-- Interactive Command Terminal (Ctrl + K) -->
+    <div
+      id="cmd-modal"
+      class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-start justify-center pt-24 p-4"
+    >
+      <div class="bg-[#070707] border border-white/40 max-w-xl w-full shadow-2xl overflow-hidden font-mono">
+        <div class="flex items-center border-b border-white/20 px-4 py-3 gap-3">
+          <span class="text-white/50 text-xs">&gt;_</span>
+          <input
+            id="cmd-input"
+            type="text"
+            placeholder="Type a command (help, singularity, shockwave, orbit, repel, attract, motion, xray, sound)..."
+            class="bg-transparent text-white text-xs w-full focus:outline-none placeholder:text-white/30"
+            autocomplete="off"
+          />
+          <span class="text-[10px] text-white/40 border border-white/20 px-1.5 py-0.5">ESC</span>
+        </div>
+        <div id="cmd-output" class="p-4 text-xs text-white/75 space-y-1.5 max-h-64 overflow-y-auto">
+          <div class="text-white/40">SYSTEM SHELL READY. TYPE 'help' FOR AVAILABLE COMMANDS.</div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
