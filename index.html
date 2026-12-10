@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Portfolio — Systems & Software Engineering</title>
+    <title>Curriculum Vitae &amp; Engineering Portfolio</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -34,7 +34,7 @@
         <div class="flex items-center gap-4">
           <div class="flex items-center gap-2.5">
             <span class="inline-block w-2 h-2 bg-white animate-pulse"></span>
-            <span class="font-medium text-white">BLESS // DEV</span>
+            <span id="nav-handle" class="font-medium text-white">CANDIDATE // CS</span>
           </div>
           <span
             id="header-dilation"
@@ -80,26 +80,71 @@
         </div>
       </header>
 
-      <!-- Hero & Projects Section -->
-      <main class="py-16 sm:py-24 space-y-24">
+      <!-- Main CV & Portfolio Content -->
+      <main class="py-14 sm:py-20 space-y-24">
+        <!-- 01 // EXECUTIVE IDENTITY & ARRIVAL LOGOGRAM -->
         <section class="flex flex-col lg:flex-row lg:items-center justify-between gap-12">
-          <div class="space-y-6 max-w-2xl">
-            <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
-              01 // IDENTITY &amp; FIRST PRINCIPLES
-            </p>
-            <h1
-              id="hero-title"
-              class="text-4xl sm:text-6xl font-medium tracking-tight leading-[1.08] text-white cursor-default"
-            >
-              Building systems from scratch to understand how things actually work.
-            </h1>
-            <p class="text-base sm:text-lg text-white/65 font-light leading-relaxed">
-              Software engineering explorer focused on computer science fundamentals, systems architecture, and tactile interfaces. Every project below is built from the ground up.
+          <div class="space-y-5 max-w-2xl">
+            <div class="flex flex-wrap items-center gap-3 font-mono text-xs text-white/55">
+              <span>01 // CURRICULUM VITAE</span>
+              <span>&middot;</span>
+              <span id="profile-location" class="text-white/80">PRETORIA, SOUTH AFRICA</span>
+            </div>
+
+            <div class="space-y-2">
+              <h1
+                id="hero-title"
+                class="text-4xl sm:text-6xl font-medium tracking-tight leading-[1.06] text-white cursor-default"
+              >
+                [YOUR FULL NAME]
+              </h1>
+              <p id="profile-headline" class="font-mono text-sm sm:text-base text-white/80">
+                Computer Science Researcher (MSc / Incoming PhD) &middot; Systems &amp; Security Focus
+              </p>
+            </div>
+
+            <p id="profile-bio" class="text-sm sm:text-base text-white/65 font-light leading-relaxed">
+              Postgraduate Computer Science researcher building a broad, first-principles command of how computing systems operate—from binary file structures, network protocols, and operating systems to artificial intelligence. My published research investigates structural metadata forensics in online disinformation, while my software engineering work focuses on constructing transparent, security-aware systems from the ground up.
             </p>
 
-            <!-- Interactive Skill Matrix -->
-            <div id="skills-bar" class="pt-4 flex flex-wrap gap-2 font-mono text-xs">
-              <!-- Populated dynamically by TypeScript -->
+            <!-- Status Pill -->
+            <div class="inline-flex items-center gap-2.5 px-3 py-1.5 border border-white/20 bg-white/[0.03] font-mono text-xs text-white/85">
+              <span class="w-1.5 h-1.5 bg-white"></span>
+              <span id="profile-availability">PhD Candidate (2027) &middot; Computer Science Foundations, Forensics &amp; Resilient Systems</span>
+            </div>
+
+            <!-- Direct CV Action Bar -->
+            <div class="pt-2 flex flex-wrap items-center gap-3 font-mono text-xs">
+              <a
+                id="btn-download-cv"
+                href="/cv.pdf"
+                target="_blank"
+                class="px-4 py-2 bg-white text-black font-semibold hover:bg-white/85 transition-colors"
+              >
+                DOWNLOAD CV (.PDF) &darr;
+              </a>
+              <button
+                id="btn-copy-email"
+                class="px-4 py-2 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                COPY EMAIL
+              </button>
+              <a
+                id="link-github"
+                href="#"
+                target="_blank"
+                class="px-3 py-2 border border-white/15 text-white/75 hover:text-white hover:border-white/40 transition-colors interactive-tick"
+              >
+                GITHUB &nearr;
+              </a>
+              <a
+                id="link-linkedin"
+                href="#"
+                target="_blank"
+                class="px-3 py-2 border border-white/15 text-white/75 hover:text-white hover:border-white/40 transition-colors interactive-tick"
+              >
+                LINKEDIN &nearr;
+              </a>
             </div>
           </div>
 
@@ -114,7 +159,6 @@
                 SEMANTIC // IDENTITY
               </span>
 
-              <!-- Real-time Semantic Input + SVG Export -->
               <div class="flex items-center border-t border-white/15 pt-2 gap-1.5 font-mono">
                 <input
                   id="logogram-input"
@@ -135,14 +179,87 @@
           </div>
         </section>
 
-        <!-- Dynamic Projects Showcase -->
+        <!-- 02 // RESEARCH & PUBLICATIONS -->
+        <section class="space-y-6">
+          <div class="flex items-end justify-between border-b border-white/15 pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                02 // PEER-REVIEWED RESEARCH
+              </p>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Publications</h2>
+            </div>
+            <span class="font-mono text-xs text-white/50">DIGITAL FORENSICS &amp; METADATA</span>
+          </div>
+
+          <div id="publications-list" class="space-y-4">
+            <!-- Populated dynamically from profile.ts -->
+          </div>
+        </section>
+
+        <!-- 03 // EDUCATION, EXPERIENCE & CERTIFICATIONS -->
         <section class="space-y-8">
           <div class="flex items-end justify-between border-b border-white/15 pb-4">
             <div>
               <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
-                02 // ENGINEERED ARTIFACTS
+                03 // ACADEMIC &amp; TECHNICAL CREDENTIALS
               </p>
-              <h2 class="text-2xl font-medium tracking-tight mt-1">New Builds</h2>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Education, Experience &amp; Certifications</h2>
+            </div>
+            <span class="font-mono text-xs text-white/50">2021 — 2027</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <!-- Education Column -->
+            <div class="lg:col-span-6 space-y-4">
+              <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-white/50">Academic Progression</h3>
+              <div id="education-list" class="border border-white/15 divide-y divide-white/15 bg-[#050505]">
+                <!-- Populated dynamically -->
+              </div>
+            </div>
+
+            <!-- Experience & Certifications Column -->
+            <div class="lg:col-span-6 space-y-8">
+              <div class="space-y-4">
+                <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-white/50">Experience</h3>
+                <div id="experience-list" class="border border-white/15 divide-y divide-white/15 bg-[#050505]">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+
+              <div class="space-y-4">
+                <h3 class="font-mono text-xs uppercase tracking-[0.18em] text-white/50">Verified Certifications</h3>
+                <div id="certifications-list" class="flex flex-wrap gap-2 font-mono text-xs">
+                  <!-- Populated dynamically -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04 // CATEGORIZED TECHNICAL PROFICIENCIES -->
+        <section class="space-y-6">
+          <div class="flex items-end justify-between border-b border-white/15 pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                04 // TECHNICAL STACK
+              </p>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Languages, Systems &amp; Cloud</h2>
+            </div>
+          </div>
+
+          <div id="skills-matrix" class="grid grid-cols-1 md:grid-cols-3 gap-px bg-white/15 border border-white/15">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- 05 // ENGINEERED ARTIFACTS (NEW PROJECTS) -->
+        <section class="space-y-8">
+          <div class="flex items-end justify-between border-b border-white/15 pb-4">
+            <div>
+              <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
+                05 // ENGINEERED ARTIFACTS
+              </p>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Systems &amp; Software Builds</h2>
             </div>
             <span id="project-count" class="font-mono text-xs text-white/50">00 INDEXED</span>
           </div>
@@ -206,14 +323,14 @@
           </div>
         </section>
 
-        <!-- 03 // 4D Tesseract Timeline & Live Telemetry Beacon -->
+        <!-- 06 // 4D TESSERACT TRAJECTORY & TELEMETRY -->
         <section class="space-y-8">
           <div class="flex flex-wrap items-end justify-between gap-4 border-b border-white/15 pb-4">
             <div>
               <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">
-                03 // 4D TESSERACT &amp; TELEMETRY
+                06 // 4D TESSERACT &amp; TELEMETRY
               </p>
-              <h2 class="text-2xl font-medium tracking-tight mt-1">Non-Linear Trajectory</h2>
+              <h2 class="text-2xl font-medium tracking-tight mt-1">Academic &amp; Engineering Trajectory</h2>
             </div>
             <div class="flex items-center gap-3 font-mono text-xs text-white/60">
               <span class="inline-block w-1.5 h-1.5 bg-white"></span>
@@ -222,7 +339,6 @@
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#050505]">
-            <!-- 4D Hypercube Canvas -->
             <div class="lg:col-span-5 p-6 flex flex-col items-center justify-center border-b lg:border-b-0 lg:border-r border-white/15">
               <canvas id="tesseract-canvas"></canvas>
               <span class="font-mono text-[10px] tracking-[0.2em] text-white/40 mt-2 uppercase">
@@ -230,49 +346,46 @@
               </span>
             </div>
 
-            <!-- Interactive 4D Timeline Scrubber & Telemetry Readout -->
             <div class="lg:col-span-7 p-6 sm:p-8 flex flex-col justify-between gap-6">
               <div class="space-y-3">
                 <div class="flex items-center justify-between font-mono text-xs">
                   <span id="epoch-phase" class="px-2 py-0.5 bg-white text-black font-semibold text-[10px]">
                     CURRENT
                   </span>
-                  <span id="epoch-angle" class="text-white/45">&theta;w = 1.55 rad</span>
+                  <span id="epoch-angle" class="text-white/45">&theta;w = 3.10 rad</span>
                 </div>
                 <h3 id="epoch-title" class="text-xl font-medium text-white">
-                  EPOCH 02 // OBSIDIAN ENGINE
+                  2025–2026 // MSc CS &amp; IJBES PUBLICATION
                 </h3>
                 <p id="epoch-detail" class="text-sm text-white/65 leading-relaxed">
-                  Engineered 60fps Hookean physics, Web Audio DSP, and 4D spatial telemetry.
+                  Postgraduate research on structural metadata forensics, ICT Student Assistant at Sefako, and new systems builds.
                 </p>
               </div>
 
-              <!-- Scrub Slider -->
               <div class="space-y-2 pt-4 border-t border-white/10">
                 <div class="flex justify-between font-mono text-[10px] text-white/45 uppercase">
-                  <span>T-MINUS (PAST)</span>
-                  <span>SCRUB 4D AXIS</span>
-                  <span>HORIZON (FUTURE)</span>
+                  <span>2021 (BSc MATHS)</span>
+                  <span>SCRUB 4D TIMELINE</span>
+                  <span>2027 (PhD CS)</span>
                 </div>
                 <input
                   id="tesseract-scrubber"
                   type="range"
                   min="0"
                   max="628"
-                  value="155"
+                  value="310"
                   class="w-full accent-white bg-white/15 h-1 cursor-pointer"
                 />
               </div>
 
-              <!-- Stale-While-Revalidate Telemetry Strip -->
               <div class="grid grid-cols-3 gap-3 pt-4 border-t border-white/10 font-mono text-xs">
                 <div>
                   <span class="block text-[10px] text-white/40">SYS.UPTIME</span>
                   <span id="beacon-uptime" class="text-white">00m 00s</span>
                 </div>
                 <div>
-                  <span class="block text-[10px] text-white/40">CACHE.STATE</span>
-                  <span id="beacon-cache" class="text-white">SWR // READY</span>
+                  <span class="block text-[10px] text-white/40">BASE.NODE</span>
+                  <span class="text-white">PRETORIA, ZA</span>
                 </div>
                 <div>
                   <span class="block text-[10px] text-white/40">RENDER.BUDGET</span>
@@ -286,10 +399,11 @@
 
       <!-- Minimalist Footer -->
       <footer class="py-8 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-white/50">
-        <span>BUILT WITH ZERO FRAMEWORKS // TYPESCRIPT + CANVAS + WEB AUDIO</span>
+        <span id="footer-identity">PRETORIA, SOUTH AFRICA // COMPUTER SCIENCE RESEARCH &amp; SYSTEMS</span>
         <div class="flex gap-6 text-white">
-          <a href="https://github.com" target="_blank" class="hover:underline interactive-tick">GITHUB &nearr;</a>
-          <a href="https://x.com" target="_blank" class="hover:underline interactive-tick">X / TWITTER &nearr;</a>
+          <a id="footer-github" href="#" target="_blank" class="hover:underline interactive-tick">GITHUB &nearr;</a>
+          <a id="footer-linkedin" href="#" target="_blank" class="hover:underline interactive-tick">LINKEDIN &nearr;</a>
+          <a id="footer-x" href="#" target="_blank" class="hover:underline interactive-tick">X &nearr;</a>
         </div>
       </footer>
     </div>
@@ -324,7 +438,7 @@
           <input
             id="cmd-input"
             type="text"
-            placeholder="Type a command (help, singularity, shockwave, orbit, repel, attract, motion, xray, sound)..."
+            placeholder="Type a command (help, education, publications, email, singularity, shockwave, motion, xray, sound)..."
             class="bg-transparent text-white text-xs w-full focus:outline-none placeholder:text-white/30"
             autocomplete="off"
           />
