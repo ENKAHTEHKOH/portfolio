@@ -37,10 +37,10 @@ export const PROFILE = {
     bio: 'Postgraduate Computer Science Student with Cybersecurity and Software Engineering aspirations. Passionate about research, software development, and contributing to the advancement of technology. Seeking opportunities to apply my skills in innovative projects and collaborative environments.',
     contact: {
         email: 'enkahtehkoh@gmail.com',
-        github: 'github.com/enkahtehkoh',
-        linkedin: 'linkedin.com/in/blessing-mongwe',
+        github: 'https://www.github.com/enkahtehkoh',
+        linkedin: 'https://www.linkedin.com/in/enkahtehkoh',
         x: 'https://x.com/enkahtehkoh',
-        cvPdfPath: '/cv.pdf',
+        cvPdfPath: './public/cv.pdf',
     },
 
     education: [
