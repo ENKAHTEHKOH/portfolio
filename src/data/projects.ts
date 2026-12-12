@@ -44,4 +44,16 @@ export const PROJECTS: ProjectArtifact[] = [
       'Inspired by my published IJBES research on detecting online disinformation through structural file metadata. Instead of relying on surface-level file names, the tool inspects the internal building blocks of a file—flagging silent post-creation edits, mismatched file extensions, or hidden data appended past the end of a document.',
     csConcepts: ['Digital Forensics', 'Data Integrity & Verification', 'Privacy-First Local Processing', 'Network Packet Inspection'],
   },
+  {
+    id: 'veritas-citation-checker',
+    index: '02',
+    title: 'Veritas // Local-First Research & Citation Checker',
+    status: 'SHIPPED',
+    summary:
+      'An offline-first research assistant that cross-checks draft paragraphs against local notes or PDFs, attaching inline citations to verified facts and flagging unsupported claims or altered figures.',
+    stack: ['Python 3', 'TypeScript', 'Inverted Index', 'TF-IDF & Cosine Similarity'],
+    architectureNotes:
+      'Built from scratch without cloud AI APIs so unpublished academic manuscripts remain strictly private. Splits reference documents into overlapping passages, builds an in-memory inverted index for rapid lookup, and scores every draft sentence for lexical alignment, numeric accuracy, and negation consistency.',
+    csConcepts: ['Information Retrieval', 'Inverted Indexing', 'Vector Space Models', 'Local-First Privacy'],
+  },
 ];

@@ -10,6 +10,11 @@ import {
 import { sound } from './audio';
 import { PROFILE } from './data/profile';
 import { PROJECTS, type ProjectArtifact } from './data/projects';
+import {
+  runCitationAudit,
+  DEFAULT_RESEARCH_SOURCE,
+  DEFAULT_DRAFT_TEXT,
+} from './citations';
 
 // 1. Detect Photosensitive / Reduced-Motion Preference (OS or Saved)
 const osPrefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -726,6 +731,66 @@ dropzone?.addEventListener('drop', (e) => {
   dropzone.classList.remove('border-white');
   const file = e.dataTransfer?.files?.[0];
   if (file) handleSelectedFile(file);
+});
+
+// 14B. Live Local-First Research & Citation Checker (Artifact // 02)
+const citationSourceInput = document.getElementById('citation-source-input') as HTMLTextAreaElement | null;
+const citationDraftInput = document.getElementById('citation-draft-input') as HTMLTextAreaElement | null;
+const btnVerifyCitations = document.getElementById('btn-verify-citations');
+const btnResetCitations = document.getElementById('btn-reset-citations');
+const citationOutput = document.getElementById('citation-output');
+
+if (citationSourceInput) citationSourceInput.value = DEFAULT_RESEARCH_SOURCE;
+if (citationDraftInput) citationDraftInput.value = DEFAULT_DRAFT_TEXT;
+
+function executeCitationAudit(): void {
+  if (!citationSourceInput || !citationDraftInput || !citationOutput) return;
+  sound.playConfirm();
+
+  const report = runCitationAudit(citationSourceInput.value, citationDraftInput.value);
+  logogram.setSeed(`veritas-${report.verifiedCount}-${report.flaggedCount}`);
+  if (logogramLabel) logogramLabel.textContent = `VERITAS // ${report.verifiedCount} VERIFIED`;
+
+  citationOutput.innerHTML = `
+    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 font-mono">
+      <span class="text-white font-semibold">AUDIT SUMMARY</span>
+      <span class="text-[11px] text-white/70">${report.verifiedCount} VERIFIED &middot; ${report.flaggedCount} FLAGGED (${report.indexedPassages} PASSAGES INDEXED)</span>
+    </div>
+
+    <div class="space-y-3">
+      ${report.results
+        .map(
+          (r) => `
+          <div class="border border-white/10 bg-black/40 p-3 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
+              <span class="px-1.5 py-0.5 ${
+                r.status === 'VERIFIED'
+                  ? 'bg-white text-black font-semibold'
+                  : 'border border-white/30 text-white/85'
+              }">${r.status}</span>
+              <span class="text-white/50">${r.citationTag}</span>
+            </div>
+            <p class="text-white/90 leading-relaxed">&ldquo;${r.claim}&rdquo;</p>
+            <p class="text-[11px] text-white/55">${r.explanation}</p>
+          </div>`
+        )
+        .join('')}
+    </div>
+
+    <div class="border-t border-white/15 pt-3 space-y-1">
+      <span class="block font-mono text-[10px] uppercase text-white/45">Annotated Output With Inline Citations</span>
+      <p class="text-[11px] text-white/80 leading-relaxed bg-black/50 p-3 border border-white/10">
+        ${report.annotatedDraft}
+      </p>
+    </div>
+  `;
+}
+
+btnVerifyCitations?.addEventListener('click', executeCitationAudit);
+btnResetCitations?.addEventListener('click', () => {
+  if (citationSourceInput) citationSourceInput.value = DEFAULT_RESEARCH_SOURCE;
+  if (citationDraftInput) citationDraftInput.value = DEFAULT_DRAFT_TEXT;
+  executeCitationAudit();
 });
 
 // 15. Footer Hover Ticks
