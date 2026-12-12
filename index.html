@@ -117,7 +117,7 @@
             <div class="pt-2 flex flex-wrap items-center gap-3 font-mono text-xs">
               <a
                 id="btn-download-cv"
-                href="/cv.pdf"
+                href="./public/cv.pdf"
                 target="_blank"
                 class="px-4 py-2 bg-white text-black font-semibold hover:bg-white/85 transition-colors"
               >
@@ -165,7 +165,7 @@
                   type="text"
                   maxlength="32"
                   placeholder="Encode phrase..."
-                  class="bg-transparent border border-white/15 px-2 py-1 text-[11px] text-white w-36 focus:outline-none focus:border-white/50 placeholder:text-white/30"
+                  class="bg-transparent border border-white/15 px-2 py-1 text-[11px] text-white w-32 focus:outline-none focus:border-white/50 placeholder:text-white/30"
                 />
                 <button
                   id="btn-export-svg"
@@ -174,6 +174,28 @@
                 >
                   .SVG &darr;
                 </button>
+                <button
+                  id="btn-logogram-info"
+                  aria-expanded="false"
+                  title="How the logogram synthesizer works & attribution"
+                  class="px-2 py-1 border border-white/20 text-[10px] text-white/80 hover:bg-white hover:text-black transition-colors cursor-pointer"
+                >
+                  ?
+                </button>
+              </div>
+
+              <!-- Collapsible Technical & Attribution Note -->
+              <div
+                id="logogram-spec"
+                class="hidden border-t border-white/15 pt-2.5 max-w-[235px] text-[10px] leading-relaxed text-white/65 space-y-2 font-mono"
+              >
+                <p>
+                  <span class="text-white font-semibold">MECHANISM:</span> Input strings are hashed into a deterministic 32-bit PRNG seed that drives integer-harmonic polar Fourier series
+                  (<span class="text-white/90">r(&theta;) = R&#8320; + &Sigma; A&#8342;cos(k&theta; + &phi;&#8342;)</span>), guaranteeing closed, non-linear ink rings and deterministic .SVG export.
+                </p>
+                <p class="text-white/50 border-t border-white/10 pt-1.5">
+                  <span class="text-white/80">CREDITS:</span> Visual concept inspired by <em class="text-white/75">Heptapod B</em> from Denis Villeneuve&rsquo;s <em>Arrival</em> (2016), Ted Chiang&rsquo;s <em>&ldquo;Story of Your Life&rdquo;</em>, Martine Bertrand&rsquo;s logogram designs, and Stephen &amp; Christopher Wolfram&rsquo;s computational analysis of the film&rsquo;s glyphs.
+                </p>
               </div>
             </div>
           </div>

@@ -568,6 +568,18 @@ btnExportSvg?.addEventListener('click', () => {
   logogram.exportSvg(label);
 });
 
+const btnLogogramInfo = document.getElementById('btn-logogram-info');
+const logogramSpec = document.getElementById('logogram-spec');
+
+btnLogogramInfo?.addEventListener('click', () => {
+  if (!logogramSpec || !btnLogogramInfo) return;
+  sound.playTick();
+  const isHidden = logogramSpec.classList.toggle('hidden');
+  btnLogogramInfo.setAttribute('aria-expanded', String(!isHidden));
+  btnLogogramInfo.classList.toggle('bg-white', !isHidden);
+  btnLogogramInfo.classList.toggle('text-black', !isHidden);
+});
+
 // 13. 4D Tesseract Timeline Scrubber & Pretoria SAST Telemetry Beacon
 const scrubber = document.getElementById('tesseract-scrubber') as HTMLInputElement | null;
 const epochPhase = document.getElementById('epoch-phase');
