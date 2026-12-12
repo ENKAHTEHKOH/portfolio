@@ -31,10 +31,10 @@ export interface SkillCategory {
 export const PROFILE = {
     handle: "CANDIDATE // CS",
     fullName: "Blessing Mongwe",
-    headline: "Computer Science Masters Graduate",
-    location: "Pretoria, South Africa",
-    availability: "PhD Candidate (2027) · Open to Research & Engineering Collaborations",
-    bio: 'Postgraduate Computer Science Student with Cybersecurity and Software Engineering aspirations. Passionate about research, software development, and contributing to the advancement of technology. Seeking opportunities to apply my skills in innovative projects and collaborative environments.',
+    headline: 'Computer Science Researcher (MSc / Incoming PhD) · Systems & Security Focus',
+    location: 'Pretoria, South Africa',
+    availability: 'PhD Candidate (2027) · Computer Science Foundations, Digital Forensics & Resilient Systems',
+    bio: 'Postgraduate Computer Science researcher building a broad, first-principles command of how computing systems operate—from digital file structures, network protocols, and operating systems to artificial intelligence. My published research investigates how structural metadata reveals hidden edits and provenance in online disinformation, while my software work focuses on building transparent, reliable systems from the ground up.',
     contact: {
         email: 'enkahtehkoh@gmail.com',
         github: 'https://www.github.com/enkahtehkoh',
@@ -57,6 +57,13 @@ export const PROFILE = {
             period: '2025 - 2026',
             status: '2027 EXPECTED GRADUATION',
             focus: 'Digital Forensics',
+        },
+        {
+            degree: 'Bachelor of Science Honours in Computer Science',
+            institution: 'Sefako Makgatho Health Sciences University',
+            period: '2024',
+            status: 'COMPLETED',
+            focus: 'Computer Science and NLP Research',
         },
         {
             degree: 'Bachelor of Science in Mathematical Sciences',
@@ -83,7 +90,7 @@ export const PROFILE = {
 
     publications: [
     {
-      venue: 'IJBES',
+      venue: 'International Journal of Business and Economic Studies (IJBES)',
       type: 'RESEARCH ARTICLE',
       title: 'Ghost Authors and Hidden Sources: Structural Metadata as a Forensic Indicator of Global Online Disinformation',
       year: '2026',

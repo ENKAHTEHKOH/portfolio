@@ -2,12 +2,11 @@ export interface ProjectArtifact {
   id: string;
   index: string;
   title: string;
-  status: 'IN PROGRESS' | 'PLANNED' | 'SHIPPED';
+  status: 'SHIPPED' | 'IN_PROGRESS' | 'PLANNED';
   summary: string;
   stack: string[];
   architectureNotes: string;
   csConcepts: string[];
-  repoUrl?: string;
 }
 
 export const SKILLS = [
@@ -24,25 +23,25 @@ export const PROJECTS: ProjectArtifact[] = [
   {
     id: 'obsidian-telemetry',
     index: '00',
-    title: 'Obsidian Telemetry Portfolio',
+    title: 'Interactive Curriculum Vitae & Visualisation Observatory',
     status: 'SHIPPED',
     summary:
-      'Zero-framework interactive profile featuring a 60fps Hookean spring-gravity canvas, Web Audio synthesizer, and live DOM X-Ray telemetry.',
-    stack: ['TypeScript', 'HTML5 Canvas', 'Web Audio API', 'Tailwind CSS'],
+      'A fast, accessible personal CV and interactive showcase designed to present academic research and software projects clearly for both general visitors and technical reviewers.',
+    stack: ['TypeScript', 'HTML5 Canvas', 'Web Audio API', 'Tailwind CSS', 'Vite'],
     architectureNotes:
-      'Decoupled physics loop running via requestAnimationFrame with devicePixelRatio scaling and procedural oscillator synthesis to eliminate external asset latency.',
-    csConcepts: ['Hooke’s Law Simulation', 'Procedural Audio DSP', '60fps Frame Budgeting'],
+      'Built from scratch without heavy third-party animation libraries. Background particles respond gently to cursor movement (inspired by gravitational physics in Christopher Nolan’s Interstellar, advised by physicist Kip Thorne), the 4D rotating cube maps out my academic milestones from 2021 to 2027, and full reduced-motion controls ensure comfortable viewing for everyone.',
+    csConcepts: ['Accessible Interface Design', 'Interactive Visualisation', 'Clean Data Separation', 'Browser Performance'],
   },
   {
     id: 'provenance-forensics',
     index: '01',
-    title: 'Provenance // Structural Metadata Forensics Engine',
+    title: 'Provenance // Digital File & Metadata Authenticity Inspector',
     status: 'SHIPPED',
     summary:
-      'Zero-dependency binary & metadata forensic analyzer that inspects PNG TLV chunks, JPEG segments, and multi-revision PDF %%EOF tables via memory-mapped I/O.',
-    stack: ['Python 3', 'mmap', 'struct (Binary I/O)', 'CRC32', 'Shannon Entropy'],
+      'A privacy-first inspection tool that checks images, PDF documents, and network captures for hidden edits, altered timestamps, or concealed data—running entirely inside your browser without uploading files.',
+    stack: ['Python 3', 'TypeScript', 'Browser File API', 'SHA-256 Hashing'],
     architectureNotes:
-      'Maps target files directly into virtual memory via mmap for O(1) heap footprint, unpacks Big-Endian headers, verifies chunk CRC32 checksums, and computes Shannon entropy over post-EOF trailing payloads.',
-    csConcepts: ['Memory-Mapped I/O', 'Binary Framing & Endianness', 'Shannon Information Entropy', 'Digital Forensics'],
+      'Inspired by my published IJBES research on detecting online disinformation through structural file metadata. Instead of relying on surface-level file names, the tool inspects the internal building blocks of a file—flagging silent post-creation edits, mismatched file extensions, or hidden data appended past the end of a document.',
+    csConcepts: ['Digital Forensics', 'Data Integrity & Verification', 'Privacy-First Local Processing', 'Network Packet Inspection'],
   },
 ];
