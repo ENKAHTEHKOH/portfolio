@@ -1,13 +1,16 @@
 import { resolve } from 'path';
 import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  base: '/',
+  plugins: [tailwindcss()],
   build: {
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        provenance: resolve(__dirname, 'artifacts/provenance.html'),
-        veritas: resolve(__dirname, 'artifacts/veritas.html'),
+        main: resolve(import.meta.dirname, 'index.html'),
+        provenance: resolve(import.meta.dirname, 'artifacts/provenance.html'),
+        veritas: resolve(import.meta.dirname, 'artifacts/veritas.html'),
       },
     },
   },
