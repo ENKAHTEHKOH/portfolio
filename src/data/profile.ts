@@ -34,7 +34,7 @@ export const PROFILE = {
     headline: 'Computer Science Researcher (MSc / Incoming PhD) · Systems & Security Focus',
     location: 'Pretoria, South Africa',
     availability: 'PhD Candidate (2027) · Computer Science Foundations, Digital Forensics & Resilient Systems',
-    bio: 'Postgraduate Computer Science researcher building a broad, first-principles command of how computing systems operate—from digital file structures, network protocols, and operating systems to artificial intelligence. My published research investigates how structural metadata reveals hidden edits and provenance in online disinformation, while my software work focuses on building transparent, reliable systems from the ground up.',
+    bio: 'Postgraduate Computer Science researcher building a broad, first-principles command of how computing systems operate, from digital file structures, network protocols, and operating systems to artificial intelligence. My published research investigates how structural metadata reveals hidden edits and provenance in online disinformation, while my software work focuses on building transparent, reliable systems from the ground up.',
     contact: {
         email: 'enkahtehkoh@gmail.com',
         github: 'https://www.github.com/enkahtehkoh',

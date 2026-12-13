@@ -1,20 +1,10 @@
 import './style.css';
-import { GravityField, type ForceMode } from './physics';
-import { HeptapodLogogram } from './logogram';
-import { TesseractEngine, TIMELINE_MILESTONES } from './tesseract';
-import {
-  inspectArrayBuffer,
-  buildSyntheticTamperedPng,
-  type BrowserForensicReport,
-} from './forensics';
-import { sound } from './audio';
+import { GravityField, type ForceMode } from './engines/physics';
+import { HeptapodLogogram } from './engines/logogram';
+import { TesseractEngine, TIMELINE_MILESTONES } from './engines/tesseract';
+import { sound } from './engines/audio';
 import { PROFILE } from './data/profile';
 import { PROJECTS, type ProjectArtifact } from './data/projects';
-import {
-  runCitationAudit,
-  DEFAULT_RESEARCH_SOURCE,
-  DEFAULT_DRAFT_TEXT,
-} from './citations';
 
 // 1. Detect Photosensitive / Reduced-Motion Preference (OS or Saved)
 const osPrefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,8 +32,7 @@ window.addEventListener('pointerdown', (e) => {
     target.closest('a') ||
     target.closest('input') ||
     target.closest('#project-modal') ||
-    target.closest('#cmd-modal') ||
-    target.closest('#forensic-dropzone')
+    target.closest('#cmd-modal')
   ) {
     return;
   }
@@ -250,7 +239,7 @@ if (skillsMatrix) {
   });
 }
 
-// 8. Render 3D Tactile Project Cards
+// 8. Render 3D Tactile Project Cards with Multi-Page Workbench Links
 const projectsGrid = document.getElementById('projects-grid');
 const projectCount = document.getElementById('project-count');
 if (projectCount) {
@@ -264,6 +253,21 @@ if (projectsGrid) {
       'relative bg-[#050505] p-6 sm:p-8 flex flex-col justify-between gap-6 transition-transform duration-150 ease-out group cursor-pointer overflow-hidden';
     card.style.transformStyle = 'preserve-3d';
 
+    const actionLinks: string[] = [];
+    if (project.liveUrl) {
+      const isExternal = project.liveUrl.startsWith('http');
+      actionLinks.push(
+        `<a href="${project.liveUrl}" ${
+          isExternal ? 'target="_blank" rel="noopener"' : ''
+        } class="card-action-link px-2.5 py-1 bg-white text-black font-semibold hover:bg-white/85 transition-colors">OPEN WORKBENCH &nearr;</a>`
+      );
+    }
+    if (project.repoUrl) {
+      actionLinks.push(
+        `<a href="${project.repoUrl}" target="_blank" rel="noopener" class="card-action-link px-2.5 py-1 border border-white/25 text-white/85 hover:bg-white hover:text-black transition-colors">SOURCE &nearr;</a>`
+      );
+    }
+
     card.innerHTML = `
       <div class="card-spotlight pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-200"></div>
       <div class="relative z-10 space-y-4">
@@ -274,19 +278,26 @@ if (projectsGrid) {
           }">${project.status}</span>
         </div>
         <h3 class="text-xl font-medium text-white group-hover:underline underline-offset-4">${project.title}</h3>
-        <p class="text-sm text-white/60 leading-relaxed">${project.summary}</p>
+        <p class="text-sm text-white/65 leading-relaxed">${project.summary}</p>
       </div>
 
       <div class="relative z-10 space-y-4 pt-4 border-t border-white/10">
         <div class="flex flex-wrap gap-1.5 font-mono text-[11px] text-white/50">
           ${project.stack.map((tech) => `<span>[${tech}]</span>`).join(' ')}
         </div>
-        <div class="font-mono text-xs text-white flex items-center justify-between">
-          <span>INSPECT ARCHITECTURE</span>
-          <span class="group-hover:translate-x-1 transition-transform">&rarr;</span>
+        <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+          <span class="text-white/80 group-hover:text-white">SUMMARY &amp; DESIGN &rarr;</span>
+          <div class="flex flex-wrap items-center gap-2">
+            ${actionLinks.join('')}
+          </div>
         </div>
       </div>
     `;
+
+    // Prevent card modal from opening when clicking direct workbench/source links
+    card.querySelectorAll('.card-action-link').forEach((link) => {
+      link.addEventListener('click', (e) => e.stopPropagation());
+    });
 
     const spotlight = card.querySelector('.card-spotlight') as HTMLElement | null;
 
@@ -331,23 +342,44 @@ function openProjectModal(project: ProjectArtifact): void {
   if (!modal || !modalIndex || !modalBody) return;
   sound.playConfirm();
   modalIndex.textContent = `ARTIFACT // ${project.index} — ${project.status}`;
+
+  const isExternal = project.liveUrl?.startsWith('http');
   modalBody.innerHTML = `
     <h2 class="text-2xl font-medium text-white">${project.title}</h2>
     <p class="text-sm text-white/70 leading-relaxed">${project.summary}</p>
     
     <div class="border-t border-white/15 pt-4 space-y-2">
-      <h4 class="font-mono text-xs uppercase tracking-wider text-white/50">Architecture &amp; Engineering</h4>
+      <h4 class="font-mono text-xs uppercase tracking-wider text-white/50">How It Works &amp; Design</h4>
       <p class="text-sm text-white/80 leading-relaxed">${project.architectureNotes}</p>
     </div>
 
     <div class="border-t border-white/15 pt-4 space-y-2">
-      <h4 class="font-mono text-xs uppercase tracking-wider text-white/50">Core CSIT Concepts</h4>
+      <h4 class="font-mono text-xs uppercase tracking-wider text-white/50">Core Concepts</h4>
       <div class="flex flex-wrap gap-2 font-mono text-xs">
         ${project.csConcepts
           .map((c) => `<span class="px-2.5 py-1 border border-white/20 text-white">${c}</span>`)
           .join('')}
       </div>
     </div>
+
+    ${
+      project.liveUrl || project.repoUrl
+        ? `<div class="border-t border-white/15 pt-4 flex flex-wrap gap-3 font-mono text-xs">
+            ${
+              project.liveUrl
+                ? `<a href="${project.liveUrl}" ${
+                    isExternal ? 'target="_blank" rel="noopener"' : ''
+                  } class="px-4 py-2 bg-white text-black font-semibold hover:bg-white/85 transition-colors">OPEN LIVE WORKBENCH &nearr;</a>`
+                : ''
+            }
+            ${
+              project.repoUrl
+                ? `<a href="${project.repoUrl}" target="_blank" rel="noopener" class="px-4 py-2 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">VIEW SOURCE CODE &nearr;</a>`
+                : ''
+            }
+          </div>`
+        : ''
+    }
   `;
   modal.classList.remove('hidden');
 }
@@ -512,7 +544,7 @@ cmdInput?.addEventListener('keydown', (e) => {
   logCmd(`$ ${raw}`, true);
 
   if (raw === 'help') {
-    logCmd('COMMANDS: education | publications | email | singularity | shockwave | orbit | repel | attract | motion | xray | sound | ls | inspect 00 | inspect 01 | clear');
+    logCmd('COMMANDS: education | publications | email | singularity | shockwave | orbit | repel | attract | motion | xray | sound | ls | inspect 01 | open 01 | open 02 | clear');
   } else if (raw === 'education') {
     PROFILE.education.forEach((ed) => logCmd(`[${ed.period}] ${ed.degree} (${ed.status})`));
   } else if (raw === 'publications') {
@@ -546,6 +578,14 @@ cmdInput?.addEventListener('keydown', (e) => {
     } else {
       logCmd(`ARTIFACT '${idx || ''}' NOT FOUND.`);
     }
+  } else if (raw.startsWith('open')) {
+    const idx = raw.split(' ')[1];
+    const found = PROJECTS.find((p) => p.index === idx);
+    if (found?.liveUrl) {
+      window.location.href = found.liveUrl;
+    } else {
+      logCmd(`NO LIVE WORKBENCH ROUTE FOR '${idx || ''}'.`);
+    }
   } else if (raw === 'clear') {
     if (cmdOutput) cmdOutput.innerHTML = '';
   } else {
@@ -556,6 +596,8 @@ cmdInput?.addEventListener('keydown', (e) => {
 // 12. Arrival Semantic Synthesizer & Programmatic SVG Export
 const logogramInput = document.getElementById('logogram-input') as HTMLInputElement | null;
 const btnExportSvg = document.getElementById('btn-export-svg');
+const btnLogogramInfo = document.getElementById('btn-logogram-info');
+const logogramSpec = document.getElementById('logogram-spec');
 
 logogramInput?.addEventListener('input', () => {
   const val = logogramInput.value.trim();
@@ -572,9 +614,6 @@ btnExportSvg?.addEventListener('click', () => {
   const label = logogramInput?.value.trim() || 'semantic-identity';
   logogram.exportSvg(label);
 });
-
-const btnLogogramInfo = document.getElementById('btn-logogram-info');
-const logogramSpec = document.getElementById('logogram-spec');
 
 btnLogogramInfo?.addEventListener('click', () => {
   if (!logogramSpec || !btnLogogramInfo) return;
@@ -636,164 +675,7 @@ setInterval(() => {
   }
 }, 1000);
 
-// 14. Live Client-Side Binary Forensic Sandbox (Artifact // 01)
-const dropzone = document.getElementById('forensic-dropzone');
-const fileInput = document.getElementById('forensic-file-input') as HTMLInputElement | null;
-const btnSelectFile = document.getElementById('btn-select-file');
-const btnRunSynthetic = document.getElementById('btn-run-synthetic');
-const forensicOutput = document.getElementById('forensic-output');
-
-function renderForensicReport(report: BrowserForensicReport): void {
-  if (!forensicOutput) return;
-  sound.playConfirm();
-  logogram.setSeed(`${report.filename}-${report.sha256.slice(0, 12)}`);
-  if (logogramLabel) logogramLabel.textContent = `HASH // ${report.sha256.slice(0, 10).toUpperCase()}`;
-
-  const metaEntries = Object.entries(report.metadata);
-  forensicOutput.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3">
-      <span class="text-white font-semibold">${report.filename}</span>
-      <span class="px-2 py-0.5 bg-white text-black font-semibold text-[10px]">${report.detectedFormat}</span>
-    </div>
-
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[11px]">
-      <div><span class="block text-white/40">SIZE</span><span class="text-white">${report.sizeBytes.toLocaleString()} B</span></div>
-      <div><span class="block text-white/40">ENTROPY</span><span class="text-white">${report.entropy} / 8.0</span></div>
-      <div><span class="block text-white/40">POST-EOF</span><span class="text-white">${report.trailingBytes} B</span></div>
-    </div>
-
-    <div class="text-[11px] break-all text-white/50">
-      SHA-256: <span class="text-white/80">${report.sha256}</span>
-    </div>
-
-    ${
-      metaEntries.length > 0
-        ? `<div class="border-t border-white/10 pt-3 space-y-1">
-            <div class="text-[10px] text-white/40 uppercase">Extracted Structural Metadata</div>
-            ${metaEntries
-              .map(([k, v]) => `<div class="text-[11px]"><span class="text-white/50">${k}:</span> <span class="text-white">${v}</span></div>`)
-              .join('')}
-          </div>`
-        : ''
-    }
-
-    <div class="border-t border-white/10 pt-3 space-y-1.5">
-      <div class="text-[10px] text-white/40 uppercase">Forensic Findings (${report.findings.length})</div>
-      ${report.findings
-        .map(
-          (f) =>
-            `<div class="text-[11px] leading-relaxed">
-              <span class="px-1.5 py-0.5 border border-white/25 text-[9px] mr-1.5 ${
-                f.severity === 'ANOMALY' ? 'bg-white text-black font-semibold' : 'text-white/80'
-              }">${f.severity}</span>
-              <span class="text-white/90">[${f.category}]</span> ${f.message}
-            </div>`
-        )
-        .join('')}
-    </div>
-  `;
-}
-
-async function handleSelectedFile(file: File): Promise<void> {
-  const buffer = await file.arrayBuffer();
-  const report = await inspectArrayBuffer(file.name, buffer);
-  renderForensicReport(report);
-}
-
-btnSelectFile?.addEventListener('click', (e) => {
-  e.stopPropagation();
-  fileInput?.click();
-});
-
-fileInput?.addEventListener('change', () => {
-  const file = fileInput.files?.[0];
-  if (file) handleSelectedFile(file);
-});
-
-btnRunSynthetic?.addEventListener('click', async (e) => {
-  e.stopPropagation();
-  const { filename, buffer } = buildSyntheticTamperedPng();
-  const report = await inspectArrayBuffer(filename, buffer);
-  renderForensicReport(report);
-});
-
-dropzone?.addEventListener('dragover', (e) => {
-  e.preventDefault();
-  dropzone.classList.add('border-white');
-});
-
-dropzone?.addEventListener('dragleave', () => {
-  dropzone.classList.remove('border-white');
-});
-
-dropzone?.addEventListener('drop', (e) => {
-  e.preventDefault();
-  dropzone.classList.remove('border-white');
-  const file = e.dataTransfer?.files?.[0];
-  if (file) handleSelectedFile(file);
-});
-
-// 14B. Live Local-First Research & Citation Checker (Artifact // 02)
-const citationSourceInput = document.getElementById('citation-source-input') as HTMLTextAreaElement | null;
-const citationDraftInput = document.getElementById('citation-draft-input') as HTMLTextAreaElement | null;
-const btnVerifyCitations = document.getElementById('btn-verify-citations');
-const btnResetCitations = document.getElementById('btn-reset-citations');
-const citationOutput = document.getElementById('citation-output');
-
-if (citationSourceInput) citationSourceInput.value = DEFAULT_RESEARCH_SOURCE;
-if (citationDraftInput) citationDraftInput.value = DEFAULT_DRAFT_TEXT;
-
-function executeCitationAudit(): void {
-  if (!citationSourceInput || !citationDraftInput || !citationOutput) return;
-  sound.playConfirm();
-
-  const report = runCitationAudit(citationSourceInput.value, citationDraftInput.value);
-  logogram.setSeed(`veritas-${report.verifiedCount}-${report.flaggedCount}`);
-  if (logogramLabel) logogramLabel.textContent = `VERITAS // ${report.verifiedCount} VERIFIED`;
-
-  citationOutput.innerHTML = `
-    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-3 font-mono">
-      <span class="text-white font-semibold">AUDIT SUMMARY</span>
-      <span class="text-[11px] text-white/70">${report.verifiedCount} VERIFIED &middot; ${report.flaggedCount} FLAGGED (${report.indexedPassages} PASSAGES INDEXED)</span>
-    </div>
-
-    <div class="space-y-3">
-      ${report.results
-        .map(
-          (r) => `
-          <div class="border border-white/10 bg-black/40 p-3 space-y-1.5">
-            <div class="flex flex-wrap items-center justify-between gap-2 font-mono text-[10px]">
-              <span class="px-1.5 py-0.5 ${
-                r.status === 'VERIFIED'
-                  ? 'bg-white text-black font-semibold'
-                  : 'border border-white/30 text-white/85'
-              }">${r.status}</span>
-              <span class="text-white/50">${r.citationTag}</span>
-            </div>
-            <p class="text-white/90 leading-relaxed">&ldquo;${r.claim}&rdquo;</p>
-            <p class="text-[11px] text-white/55">${r.explanation}</p>
-          </div>`
-        )
-        .join('')}
-    </div>
-
-    <div class="border-t border-white/15 pt-3 space-y-1">
-      <span class="block font-mono text-[10px] uppercase text-white/45">Annotated Output With Inline Citations</span>
-      <p class="text-[11px] text-white/80 leading-relaxed bg-black/50 p-3 border border-white/10">
-        ${report.annotatedDraft}
-      </p>
-    </div>
-  `;
-}
-
-btnVerifyCitations?.addEventListener('click', executeCitationAudit);
-btnResetCitations?.addEventListener('click', () => {
-  if (citationSourceInput) citationSourceInput.value = DEFAULT_RESEARCH_SOURCE;
-  if (citationDraftInput) citationDraftInput.value = DEFAULT_DRAFT_TEXT;
-  executeCitationAudit();
-});
-
-// 15. Footer Hover Ticks
+// 14. Footer Hover Ticks
 document.querySelectorAll('.interactive-tick').forEach((el) => {
   el.addEventListener('mouseenter', () => sound.playTick());
 });

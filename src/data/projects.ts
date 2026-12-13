@@ -7,17 +7,9 @@ export interface ProjectArtifact {
   stack: string[];
   architectureNotes: string;
   csConcepts: string[];
+  liveUrl?: string;
+  repoUrl?: string;
 }
-
-export const SKILLS = [
-  'Systems Architecture',
-  'TypeScript',
-  'Python',
-  'Networking & Sockets',
-  'Data Structures',
-  'Storage Engines',
-  'Creative UI',
-];
 
 export const PROJECTS: ProjectArtifact[] = [
   {
@@ -31,6 +23,7 @@ export const PROJECTS: ProjectArtifact[] = [
     architectureNotes:
       'Built from scratch without heavy third-party animation libraries. Background particles respond gently to cursor movement (inspired by gravitational physics in Christopher Nolan’s Interstellar, advised by physicist Kip Thorne), the 4D rotating cube maps out my academic milestones from 2021 to 2027, and full reduced-motion controls ensure comfortable viewing for everyone.',
     csConcepts: ['Accessible Interface Design', 'Interactive Visualisation', 'Clean Data Separation', 'Browser Performance'],
+    repoUrl: 'https://github.com/enkahtehkoh',
   },
   {
     id: 'provenance-forensics',
@@ -43,6 +36,8 @@ export const PROJECTS: ProjectArtifact[] = [
     architectureNotes:
       'Inspired by my published IJBES research on detecting online disinformation through structural file metadata. Instead of relying on surface-level file names, the tool inspects the internal building blocks of a file—flagging silent post-creation edits, mismatched file extensions, or hidden data appended past the end of a document.',
     csConcepts: ['Digital Forensics', 'Data Integrity & Verification', 'Privacy-First Local Processing', 'Network Packet Inspection'],
+    liveUrl: '/artifacts/provenance.html',
+    repoUrl: 'https://github.com/enkahtehkoh/artifact-01-provenance',
   },
   {
     id: 'veritas-citation-checker',
@@ -55,5 +50,7 @@ export const PROJECTS: ProjectArtifact[] = [
     architectureNotes:
       'Built from scratch without cloud AI APIs so unpublished academic manuscripts remain strictly private. Splits reference documents into overlapping passages, builds an in-memory inverted index for rapid lookup, and scores every draft sentence for lexical alignment, numeric accuracy, and negation consistency.',
     csConcepts: ['Information Retrieval', 'Inverted Indexing', 'Vector Space Models', 'Local-First Privacy'],
+    liveUrl: '/artifacts/veritas.html',
+    repoUrl: 'https://github.com/enkahtehkoh/artifact-02-veritas',
   },
 ];
