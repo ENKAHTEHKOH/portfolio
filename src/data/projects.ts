@@ -53,4 +53,18 @@ export const PROJECTS: ProjectArtifact[] = [
     liveUrl: '/artifacts/veritas.html',
     repoUrl: 'https://github.com/enkahtehkoh/artifact-02-veritas',
   },
+  {
+    id: 'pulsepoint-baseline',
+    index: '03',
+    title: 'PulsePoint // Personal Wellness & Relational Baseline Engine',
+    status: 'SHIPPED',
+    summary:
+      'A re-engineered personal health and recovery tracker built around everyday metrics anyone can measure—resting pulse, sleep hours, daily steps, and energy level—using a normalised SQLite schema and a personal baseline engine.',
+    stack: ['Python 3', 'SQLite (3NF)', 'TypeScript', 'Autoencoder & Z-Score Baselines'],
+    architectureNotes:
+      'Refactored from an Honours database prototype by replacing hard-to-measure clinical fields with intuitive daily check-ins, enforcing 3rd Normal Form (3NF) integrity via SQLite CHECK and foreign-key constraints, and pairing a compact Autoencoder with personal rolling baselines to explain recovery shifts in plain English.',
+    csConcepts: ['Relational Database Design (3NF)', 'SQL Constraints & Indexing', 'Human-Centred Requirements', 'Anomaly & Baseline Modelling'],
+    liveUrl: '/artifacts/pulsepoint.html',
+    repoUrl: 'https://github.com/enkahtehkoh/artifact-03-pulsepoint',
+  },
 ];
