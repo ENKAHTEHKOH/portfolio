@@ -37,6 +37,7 @@ export const PROJECTS: ProjectArtifact[] = [
       'Inspired by my published IJBES research on detecting online disinformation through structural file metadata. Instead of relying on surface-level file names, the tool inspects the internal building blocks of a file—flagging silent post-creation edits, mismatched file extensions, or hidden data appended past the end of a document.',
     csConcepts: ['Digital Forensics', 'Data Integrity & Verification', 'Privacy-First Local Processing', 'Network Packet Inspection'],
     liveUrl: '/artifacts/provenance.html',
+    repoUrl: 'https://github.com/enkahtehkoh/provenance',
   },
   {
     id: 'veritas-citation-checker',
@@ -50,6 +51,7 @@ export const PROJECTS: ProjectArtifact[] = [
       'Built from scratch without cloud AI APIs so unpublished academic manuscripts remain strictly private. Splits reference documents into overlapping passages, builds an in-memory inverted index for rapid lookup, and scores every draft sentence for lexical alignment, numeric accuracy, and negation consistency.',
     csConcepts: ['Information Retrieval', 'Inverted Indexing', 'Vector Space Models', 'Local-First Privacy'],
     liveUrl: '/artifacts/veritas.html',
+    repoUrl: 'https://github.com/enkahtehkoh/veritas',
   },
   {
     id: 'pulsepoint-baseline',
@@ -63,5 +65,6 @@ export const PROJECTS: ProjectArtifact[] = [
       'Refactored from an Honours database prototype by replacing hard-to-measure clinical fields with intuitive daily check-ins, enforcing 3rd Normal Form (3NF) integrity via SQLite CHECK and foreign-key constraints, and pairing a compact Autoencoder with personal rolling baselines to explain recovery shifts in plain English.',
     csConcepts: ['Relational Database Design (3NF)', 'SQL Constraints & Indexing', 'Human-Centred Requirements', 'Anomaly & Baseline Modelling'],
     liveUrl: '/artifacts/pulsepoint.html',
+    repoUrl: 'https://github.com/enkahtehkoh/pulsepoint',
   },
 ];
