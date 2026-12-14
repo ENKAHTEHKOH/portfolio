@@ -79,5 +79,6 @@ export const PROJECTS: ProjectArtifact[] = [
       'Converts heterogeneous epochs (Windows 100-nanosecond FILETIME, WebKit microseconds, and ISO-8601 strings) into exact 64-bit UTC nanoseconds without floating-point drift. Cross-checks NTFS $STANDARD_INFORMATION against protected $FILE_NAME kernel timestamps, enforces EventRecordID monotonicity, and flags out-of-order executions.',
     csConcepts: ['Distributed Time & Causality', 'Digital Forensics (NTFS/EVTX)', '64-Bit Epoch Normalisation', 'Anomaly & Invariant Checking'],
     liveUrl: '/artifacts/chronos.html',
+    repoUrl: 'https://github.com/enkahtehkoh/chronos',
   },
 ];

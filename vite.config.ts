@@ -12,6 +12,7 @@ export default defineConfig({
         provenance: resolve(import.meta.dirname, 'artifacts/provenance.html'),
         veritas: resolve(import.meta.dirname, 'artifacts/veritas.html'),
         pulsepoint: resolve(import.meta.dirname, 'artifacts/pulsepoint.html'),
+        chronos: resolve(import.meta.dirname, 'artifacts/chronos.html'),
       },
     },
   },
