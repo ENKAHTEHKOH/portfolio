@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artifact 03 // PulsePoint — Personal Wellness &amp; Relational Baseline Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
+    <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
+      <!-- Top Navigation Bar -->
+      <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+        <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
+          &larr; RETURN TO CV
+        </a>
+        <span class="text-white/50">ARTIFACT // 03 &middot; NORMALISED RELATIONAL SCHEMA &amp; BASELINE ENGINE</span>
+      </header>
+
+      <!-- Title & Plain-English Explanation -->
+      <section class="space-y-3 max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">ADVANCED DATABASES &amp; HUMAN-CENTRED DESIGN</p>
+        <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
+          PulsePoint // Personal Recovery &amp; Baseline Tracker
+        </h1>
+        <p class="text-sm text-white/65 leading-relaxed">
+          Redesigned from an Honours database project to focus strictly on everyday signals anyone can measure—resting pulse, sleep hours, daily steps, and energy level. Rather than comparing people to generic textbook averages, it learns each person&rsquo;s own rolling baseline and explains shifts in plain English.
+        </p>
+        <p class="font-mono text-[11px] text-white/45">
+          NOTE: Educational software engineering demonstration for personal trend tracking—not a clinical diagnostic tool.
+        </p>
+      </section>
+
+      <!-- Profile Switcher & Check-In Form -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#070707]">
+        <!-- Left Column: Profile & 10-Second Check-In -->
+        <div class="lg:col-span-5 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 space-y-6">
+          <div class="space-y-2">
+            <label for="pulse-persona" class="block font-mono text-[11px] uppercase text-white/60">
+              Select Client Profile
+            </label>
+            <select
+              id="pulse-persona"
+              class="w-full bg-black border border-white/25 px-3 py-2 text-xs text-white focus:outline-none focus:border-white"
+            ></select>
+            <p id="pulse-persona-note" class="text-xs text-white/50"></p>
+          </div>
+
+          <form id="pulse-checkin-form" class="space-y-4 border-t border-white/15 pt-5">
+            <span class="block font-mono text-[11px] uppercase text-white/60">Log Today&rsquo;s 10-Second Check-In</span>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-hr" class="block font-mono text-[10px] text-white/55 mb-1">RESTING PULSE (BPM)</label>
+                <input
+                  id="input-hr"
+                  type="number"
+                  value="64"
+                  class="w-full bg-black/70 border border-white/20 px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50"
+                />
+              </div>
+              <div>
+                <label for="input-sleep" class="block font-mono text-[10px] text-white/55 mb-1">SLEEP (HOURS)</label>
+                <input
+                  id="input-sleep"
+                  type="number"
+                  step="0.1"
+                  value="7.5"
+                  class="w-full bg-black/70 border border-white/20 px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="input-steps" class="block font-mono text-[10px] text-white/55 mb-1">DAILY STEPS</label>
+                <input
+                  id="input-steps"
+                  type="number"
+                  value="8500"
+                  class="w-full bg-black/70 border border-white/20 px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50"
+                />
+              </div>
+              <div>
+                <label for="input-energy" class="block font-mono text-[10px] text-white/55 mb-1">ENERGY (1–5)</label>
+                <select
+                  id="input-energy"
+                  class="w-full bg-black border border-white/20 px-3 py-2 text-xs text-white focus:outline-none focus:border-white/50"
+                >
+                  <option value="5">5 — Energised</option>
+                  <option value="4" selected>4 — Steady</option>
+                  <option value="3">3 — Moderate</option>
+                  <option value="2">2 — Tired</option>
+                  <option value="1">1 — Exhausted</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="pulse-validation-msg" class="hidden font-mono text-[11px] text-white bg-white/10 border border-white/30 p-2.5"></div>
+
+            <div class="flex flex-wrap gap-2 pt-1 font-mono text-xs">
+              <button
+                type="submit"
+                class="flex-1 py-2.5 px-4 bg-white text-black font-semibold hover:bg-white/85 transition-colors cursor-pointer"
+              >
+                SAVE CHECK-IN
+              </button>
+              <button
+                id="btn-pulse-reset"
+                type="button"
+                class="py-2.5 px-3 border border-white/25 text-white/80 hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                RESET
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right Column: Plain-English Baseline Insights & SQL Inspector -->
+        <div id="pulse-dashboard" class="lg:col-span-7 p-6 sm:p-8 space-y-6 text-xs text-white/75">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <footer class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 border-t border-white/15 flex justify-between font-mono text-xs text-white/45">
+      <span>ARTIFACT 03 // PULSEPOINT</span>
+      <a href="/" class="text-white hover:underline">&larr; BACK TO CURRICULUM VITAE</a>
+    </footer>
+
+    <script type="module" src="/src/pages/pulsepoint-page.ts"></script>
+  </body>
+</html>

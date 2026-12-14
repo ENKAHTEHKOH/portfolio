@@ -3,6 +3,7 @@
   "name": "portfolio",
   "compatibility_date": "2026-12-09",
   "assets": {
-    "directory": "./dist"
+    "directory": "./dist",
+    "html_handling": "auto-trailing-slash"
   }
 }
