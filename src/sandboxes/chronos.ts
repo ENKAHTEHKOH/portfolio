@@ -60,7 +60,6 @@ const EPOCH_1601_TO_1970_NS = 11_644_473_600n * 1_000_000_000n;
 function isoToNs(isoStr: string): bigint {
   const d = new Date(isoStr);
   const ms = BigInt(d.getTime());
-  // Preserve sub-millisecond fractional digits if present in ISO string
   const fracMatch = isoStr.match(/\.(\d+)/);
   let subMsNs = 0n;
   if (fracMatch) {
@@ -87,12 +86,91 @@ function nsToIso(ns: bigint): string {
   return `${base}.${nanoStr}Z`;
 }
 
+// Real-World Ingestion Adapters
+export function parseWindowsEventViewerCsv(csvText: string): RawEvtxInput[] {
+  const lines = csvText
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  if (lines.length < 2) return [];
+
+  const results: RawEvtxInput[] = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cols =
+      lines[i].match(/(".*?"|[^",]+)(?=\s*,|\s*$)/g)?.map((c) => c.replace(/^"|"$/g, '').trim()) || [];
+    if (cols.length < 4) continue;
+
+    const rawDate = cols[1];
+    const sourceName = cols[2] || 'Windows';
+    const eventId = Number(cols[3]);
+    const detail = cols.slice(4).join(' ') || sourceName;
+
+    const parsedDate = new Date(rawDate);
+    if (Number.isNaN(parsedDate.getTime()) || !Number.isFinite(eventId)) continue;
+
+    results.push({
+      EventRecordID: 10000 + i,
+      EventID: eventId,
+      TimeCreated: parsedDate.toISOString(),
+      SubjectUserName: sourceName,
+      TargetProcess: detail,
+    });
+  }
+  return results;
+}
+
+export function parseBrowserTakeoutJson(jsonText: string): RawBrowserInput[] {
+  const data = JSON.parse(jsonText);
+  const entries = Array.isArray(data) ? data : data['Browser History'] || data.visits || [];
+  const results: RawBrowserInput[] = [];
+
+  for (const item of entries) {
+    if (!item.url) continue;
+    let webkitUs: bigint;
+    if (item.time_usec) {
+      webkitUs = BigInt(item.time_usec) + 11_644_473_600_000_000n;
+    } else if (item.visitTimeWebkit) {
+      webkitUs = BigInt(item.visitTimeWebkit);
+    } else if (item.visitTime) {
+      const ms = BigInt(new Date(item.visitTime).getTime());
+      webkitUs = (ms + 11_644_473_600_000n) * 1_000n;
+    } else {
+      continue;
+    }
+
+    const isFile = /\.(exe|msi|zip|pdf|ps1|bat|sh|dmg|deb)$/i.test(item.url);
+    const filename = isFile ? item.url.split('/').pop()?.split('?')[0] : undefined;
+
+    results.push({
+      url: item.url,
+      visitTimeWebkit: webkitUs.toString(),
+      downloadedFile: filename,
+    });
+  }
+  return results;
+}
+
+export function inspectLocalFilesForTimeline(files: FileList | File[]): RawNtfsInput[] {
+  const results: RawNtfsInput[] = [];
+  Array.from(files).forEach((file, idx) => {
+    const modMs = BigInt(file.lastModified);
+    const filetime = (modMs + 11_644_473_600_000n) * 10_000n;
+    results.push({
+      mftEntry: 50000 + idx,
+      filename: file.name,
+      siCreatedFiletime: filetime.toString(),
+      fnCreatedFiletime: filetime.toString(),
+    });
+  });
+  return results;
+}
+
+// Core Correlation & Causal Audit Engine
 export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosAuditResult {
   const events: UnifiedTimelineEvent[] = [];
   const anomalies: CausalAnomaly[] = [];
   const flaggedIds = new Set<string>();
 
-  // 1. Parse Windows Event Logs
   for (const item of bundle.evtx) {
     const ns = isoToNs(item.TimeCreated);
     let category: UnifiedTimelineEvent['category'] = 'AUTH';
@@ -107,6 +185,8 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
     } else if (item.EventID === 1102) {
       category = 'AUDIT_WIPE';
       entity = 'Security Audit Log Cleared (Event 1102)';
+    } else if (item.TargetProcess) {
+      entity = `${item.TargetProcess} (Event ${item.EventID})`;
     }
 
     events.push({
@@ -123,7 +203,6 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
     });
   }
 
-  // 2. Parse Browser History (WebKit 64-bit Epoch)
   bundle.browser.forEach((item, idx) => {
     const ns = webkitToNs(item.visitTimeWebkit);
     events.push({
@@ -139,7 +218,6 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
     });
   });
 
-  // 3. Parse NTFS Master File Table ($SI vs $FN 100ns FILETIME)
   const ntfsMap = new Map<string, { siNs: bigint; fnNs: bigint; eventId: string }>();
   for (const item of bundle.ntfs) {
     const siNs = filetimeToNs(item.siCreatedFiletime);
@@ -161,9 +239,8 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
     });
   }
 
-  // Rule A: Windows EventRecordID Monotonicity & Sequence Gaps
   const evtxSorted = events
-    .filter((e) => e.source === 'WINDOWS EVTX' && e.recordNum !== undefined)
+    .filter((e) => e.source == 'WINDOWS EVTX' && e.recordNum !== undefined)
     .sort((a, b) => (a.recordNum || 0) - (b.recordNum || 0));
 
   for (let i = 1; i < evtxSorted.length; i++) {
@@ -199,7 +276,6 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
     }
   }
 
-  // Rule B: NTFS Timestomp Detection ($STANDARD_INFORMATION vs $FILE_NAME)
   ntfsMap.forEach(({ siNs, fnNs, eventId }) => {
     const ev = events.find((e) => e.eventId === eventId);
     if (!ev) return;
@@ -210,14 +286,13 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
         severity: 'CRITICAL',
         ruleCode: 'NTFS_TIMESTOMP',
         title: `Backdated File Creation Timestamp (${ev.entity})`,
-        plainExplanation: `The user-visible creation date of '${ev.entity}' was backdated by ${hoursBackdated.toFixed(1)} hours compared to the Windows kernel's protected internal record.`,
+        plainExplanation: `The user-visible creation date of '${ev.entity}' was backdated by ${hoursBackdated.toFixed(1)} hours compared to the kernel's protected internal record.`,
         technicalEvidence: `$SI Created (${nsToIso(siNs)}) precedes $FN Created (${nsToIso(fnNs)}).`,
         involvedIds: [eventId],
       });
     }
   });
 
-  // Rule C: Audit Log Wipe (Event 1102)
   for (const ev of events) {
     if (ev.category === 'AUDIT_WIPE') {
       flaggedIds.add(ev.eventId);
@@ -232,7 +307,6 @@ export function correlateArtifactBundle(bundle: ChronosIncidentBundle): ChronosA
     }
   }
 
-  // Rule D: Causal Inversion (Process Executed Before Browser Finished Downloading It)
   const downloads = new Map<string, UnifiedTimelineEvent>();
   events
     .filter((e) => e.category === 'DOWNLOAD')
@@ -283,7 +357,7 @@ export const CHRONOS_SCENARIOS: ChronosIncidentBundle[] = [
       { url: 'https://portal.university.ac.za/research', visitTimeWebkit: '13410194295000000' },
       {
         url: 'https://cdn-update-mirror.net/payload_sync.exe',
-        visitTimeWebkit: '13410194520400000', // 14:02:00.400Z
+        visitTimeWebkit: '13410194520400000',
         downloadedFile: 'payload_sync.exe',
       },
     ],
@@ -291,8 +365,8 @@ export const CHRONOS_SCENARIOS: ChronosIncidentBundle[] = [
       {
         mftEntry: 48210,
         filename: 'payload_sync.exe',
-        siCreatedFiletime: '133842745208000000', // Backdated 72 hours earlier
-        fnCreatedFiletime: '134101945208000000', // Real kernel timestamp: 14:02:00.800Z
+        siCreatedFiletime: '133842745208000000',
+        fnCreatedFiletime: '134101945208000000',
       },
     ],
   },
@@ -313,7 +387,7 @@ export const CHRONOS_SCENARIOS: ChronosIncidentBundle[] = [
     browser: [
       {
         url: 'https://archive.research.org/analyse_corpus.exe',
-        visitTimeWebkit: '13410176520100000', // 09:02:00.100Z
+        visitTimeWebkit: '13410176520100000',
         downloadedFile: 'analyse_corpus.exe',
       },
     ],
@@ -321,7 +395,7 @@ export const CHRONOS_SCENARIOS: ChronosIncidentBundle[] = [
       {
         mftEntry: 19204,
         filename: 'analyse_corpus.exe',
-        siCreatedFiletime: '134101765205000000', // 09:02:00.500Z
+        siCreatedFiletime: '134101765205000000',
         fnCreatedFiletime: '134101765205000000',
       },
     ],

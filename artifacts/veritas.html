@@ -13,32 +13,39 @@
   </head>
   <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
     <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
-      <!-- Top Navigation Bar -->
       <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
           &larr; RETURN TO CV
         </a>
-        <span class="text-white/50">ARTIFACT // 02 &middot; OFFLINE INDEXING &middot; ZERO EXTERNAL API CALLS</span>
+        <span class="text-white/50">ARTIFACT // 02 &middot; LOCAL FILE INGESTION &amp; CITATION EXPORT</span>
       </header>
 
-      <!-- Title & Plain-English Explanation -->
       <section class="space-y-3 max-w-3xl">
         <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">INFORMATION RETRIEVAL &amp; RESEARCH INTEGRITY</p>
         <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
           Veritas // Local-First Research &amp; Citation Checker
         </h1>
         <p class="text-sm text-white/65 leading-relaxed">
-          Cross-checks every sentence in a draft paragraph against your trusted reference notes. Verified statements receive automatic inline citations, while altered statistics, contradictions, or unsupported claims are flagged for review—running entirely offline in your browser.
+          Upload your local Markdown or plain-text research notes alongside your draft paragraph. Veritas cross-checks every sentence offline, flags altered statistics or unsupported statements, and lets you export your annotated draft with inline citations.
         </p>
       </section>
 
-      <!-- Interactive Workbench -->
       <section class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#070707]">
         <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 space-y-4">
           <div class="space-y-1.5">
-            <label for="citation-source-input" class="block font-mono text-[11px] uppercase text-white/60">
-              1. Reference Notes (Trusted Source Text)
-            </label>
+            <div class="flex items-center justify-between gap-2">
+              <label for="citation-source-input" class="font-mono text-[11px] uppercase text-white/60">
+                1. Reference Notes (Paste or Upload .MD / .TXT)
+              </label>
+              <input id="veritas-source-files" type="file" accept=".md,.txt,.csv" multiple class="hidden" />
+              <button
+                id="btn-upload-sources"
+                type="button"
+                class="font-mono text-[10px] px-2.5 py-1 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                LOAD NOTE FILES +
+              </button>
+            </div>
             <textarea
               id="citation-source-input"
               rows="6"
@@ -47,9 +54,19 @@
           </div>
 
           <div class="space-y-1.5">
-            <label for="citation-draft-input" class="block font-mono text-[11px] uppercase text-white/60">
-              2. Draft Paragraph to Audit
-            </label>
+            <div class="flex items-center justify-between gap-2">
+              <label for="citation-draft-input" class="font-mono text-[11px] uppercase text-white/60">
+                2. Draft Text (Paste or Load Draft File)
+              </label>
+              <input id="veritas-draft-file" type="file" accept=".md,.txt" class="hidden" />
+              <button
+                id="btn-upload-draft"
+                type="button"
+                class="font-mono text-[10px] px-2.5 py-1 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                LOAD DRAFT FILE +
+              </button>
+            </div>
             <textarea
               id="citation-draft-input"
               rows="6"
@@ -66,11 +83,18 @@
               VERIFY DRAFT CLAIMS
             </button>
             <button
+              id="btn-export-draft"
+              type="button"
+              class="hidden px-3 py-2.5 border border-white/40 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+            >
+              EXPORT ANNOTATED .MD &darr;
+            </button>
+            <button
               id="btn-reset-citations"
               type="button"
               class="px-3 py-2.5 border border-white/25 text-white/80 hover:bg-white hover:text-black transition-colors cursor-pointer"
             >
-              RESET EXAMPLE
+              RESET
             </button>
           </div>
         </div>

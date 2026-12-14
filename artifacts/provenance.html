@@ -13,47 +13,44 @@
   </head>
   <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
     <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
-      <!-- Top Navigation Bar -->
       <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
           &larr; RETURN TO CV
         </a>
-        <span class="text-white/50">ARTIFACT // 01 &middot; PROCESSED LOCALLY ON YOUR DEVICE</span>
+        <span class="text-white/50">ARTIFACT // 01 &middot; BATCH LOCAL INSPECTION &middot; ZERO SERVER UPLOADS</span>
       </header>
 
-      <!-- Title & Plain-English Explanation -->
       <section class="space-y-3 max-w-3xl">
         <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">DIGITAL FORENSICS &amp; DATA INTEGRITY</p>
         <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
           Provenance // Digital File &amp; Metadata Authenticity Inspector
         </h1>
         <p class="text-sm text-white/65 leading-relaxed">
-          Examines the internal structure of images (PNG, JPEG), PDF documents, and network capture files to detect silent post-creation edits, mismatched file extensions, or hidden data appended past the end of a file. Everything runs privately in your browser memory—no files are ever uploaded.
+          Drop one or multiple images (PNG, JPEG), PDF documents, or network captures to verify their internal structure, calculate SHA-256 fingerprints, detect hidden trailing data, and download a timestamped verification report.
         </p>
       </section>
 
-      <!-- Interactive Workbench -->
       <section class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#070707]">
         <div
           id="forensic-dropzone"
           class="lg:col-span-5 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 flex flex-col justify-between gap-6 hover:bg-white/[0.02] transition-colors cursor-pointer"
         >
           <div class="space-y-3">
-            <span class="font-mono text-xs text-white/50">[ LOCAL BROWSER SANDBOX ]</span>
-            <h2 class="text-lg font-medium text-white">Drop a PNG, JPEG, PDF, or PCAP file</h2>
+            <span class="font-mono text-xs text-white/50">[ BATCH FILE DROPZONE ]</span>
+            <h2 class="text-lg font-medium text-white">Drop one or more local files</h2>
             <p class="text-xs text-white/60 leading-relaxed">
-              Calculates a cryptographic SHA-256 fingerprint, verifies internal file headers, checks revision counts, and measures data randomness (entropy).
+              Supports batch inspection across PNG, JPEG, PDF, PCAP, or any binary file. Everything is analysed privately inside your browser memory.
             </p>
           </div>
 
           <div class="space-y-2.5 font-mono text-xs">
-            <input id="forensic-file-input" type="file" class="hidden" />
+            <input id="forensic-file-input" type="file" multiple class="hidden" />
             <button
               id="btn-select-file"
               type="button"
               class="w-full py-2.5 px-4 bg-white text-black font-semibold hover:bg-white/85 transition-colors cursor-pointer"
             >
-              SELECT LOCAL FILE
+              SELECT LOCAL FILES
             </button>
             <button
               id="btn-run-synthetic"
@@ -62,12 +59,19 @@
             >
               RUN SYNTHETIC ANOMALY TEST
             </button>
+            <button
+              id="btn-export-forensics"
+              type="button"
+              class="hidden w-full py-2 px-4 border border-white/40 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+            >
+              EXPORT VERIFICATION REPORT (.JSON) &darr;
+            </button>
           </div>
         </div>
 
-        <div id="forensic-output" class="lg:col-span-7 p-6 sm:p-8 font-mono text-xs space-y-4 text-white/75">
+        <div id="forensic-output" class="lg:col-span-7 p-6 sm:p-8 font-mono text-xs space-y-6 text-white/75">
           <div class="text-white/45">
-            AWAITING FILE INPUT... DROP ANY DOCUMENT OR CLICK &ldquo;RUN SYNTHETIC ANOMALY TEST&rdquo;.
+            AWAITING FILE INPUT... DROP ANY FILES OR CLICK &ldquo;RUN SYNTHETIC ANOMALY TEST&rdquo;.
           </div>
         </div>
       </section>

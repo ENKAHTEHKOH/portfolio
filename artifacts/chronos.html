@@ -13,31 +13,29 @@
   </head>
   <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
     <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
-      <!-- Top Navigation Bar -->
       <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
           &larr; RETURN TO CV
         </a>
-        <span class="text-white/50">ARTIFACT // 04 &middot; NANOSECOND UTC NORMALISER &amp; CAUSAL AUDITOR</span>
+        <span class="text-white/50">ARTIFACT // 04 &middot; REAL FILE, WINDOWS CSV &amp; BROWSER HISTORY INGESTION</span>
       </header>
 
-      <!-- Title & Plain-English Explanation -->
       <section class="space-y-3 max-w-3xl">
         <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">DIGITAL FORENSICS &amp; DISTRIBUTED CAUSALITY</p>
         <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
           Chronos // Multi-Source Forensic Timeline Correlator
         </h1>
         <p class="text-sm text-white/65 leading-relaxed">
-          Unifies Windows Event Logs, browser history (WebKit epoch), and NTFS file-system records (Windows FILETIME) onto a single nanosecond timeline. Rather than trusting timestamps blindly, it checks cause-and-effect invariants to expose backdated files, system clock rollbacks, and deleted log entries in plain English.
+          Combine real local files from your PC, Windows Event Viewer CSV exports, and browser history JSON files into a single unified timeline—or test a preset intrusion scenario. Export the correlated timeline as a CSV spreadsheet at any time.
         </p>
       </section>
 
-      <!-- Controls & Scenario Selector -->
-      <section class="border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-6">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-5">
-          <div class="space-y-2 flex-1">
+      <section class="border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-8">
+        <!-- Real-World Ingestion Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 border-b border-white/15 pb-6">
+          <div class="lg:col-span-6 space-y-2">
             <label for="chronos-scenario" class="block font-mono text-[11px] uppercase text-white/60">
-              Select Forensic Artefact Bundle
+              1. Load Preset Investigation or Clear Workspace
             </label>
             <select
               id="chronos-scenario"
@@ -46,19 +44,47 @@
             <p id="chronos-scenario-desc" class="text-xs text-white/55"></p>
           </div>
 
-          <button
-            id="btn-run-chronos"
-            type="button"
-            class="px-5 py-2.5 bg-white text-black font-mono text-xs font-semibold hover:bg-white/85 transition-colors cursor-pointer shrink-0"
-          >
-            CORRELATE &amp; AUDIT TIMELINE
-          </button>
+          <div class="lg:col-span-6 space-y-2 font-mono text-xs">
+            <span class="block text-[11px] uppercase text-white/60">2. Ingest Real Files From Your Device</span>
+            <input id="input-real-files" type="file" multiple class="hidden" />
+            <input id="input-win-csv" type="file" accept=".csv" class="hidden" />
+            <input id="input-browser-json" type="file" accept=".json" class="hidden" />
+
+            <div class="grid grid-cols-2 gap-2">
+              <button
+                id="btn-scan-local-files"
+                type="button"
+                class="px-3 py-2 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer text-left"
+              >
+                + LOCAL FILES (TIMESTAMPS)
+              </button>
+              <button
+                id="btn-load-win-csv"
+                type="button"
+                class="px-3 py-2 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer text-left"
+              >
+                + WINDOWS EVENT (.CSV)
+              </button>
+              <button
+                id="btn-load-browser-json"
+                type="button"
+                class="px-3 py-2 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer text-left"
+              >
+                + BROWSER HISTORY (.JSON)
+              </button>
+              <button
+                id="btn-export-chronos-csv"
+                type="button"
+                class="px-3 py-2 bg-white text-black font-semibold hover:bg-white/85 transition-colors cursor-pointer text-left"
+              >
+                EXPORT TIMELINE (.CSV) &darr;
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Audit Results Output -->
-        <div id="chronos-output" class="space-y-8 text-xs text-white/75">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="chronos-error" class="hidden font-mono text-xs text-white bg-white/10 border border-white/30 p-3"></div>
+        <div id="chronos-output" class="space-y-8 text-xs text-white/75"></div>
       </section>
     </div>
 

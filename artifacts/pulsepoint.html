@@ -13,45 +13,72 @@
   </head>
   <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
     <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
-      <!-- Top Navigation Bar -->
       <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
           &larr; RETURN TO CV
         </a>
-        <span class="text-white/50">ARTIFACT // 03 &middot; NORMALISED RELATIONAL SCHEMA &amp; BASELINE ENGINE</span>
+        <span class="text-white/50">ARTIFACT // 03 &middot; PERSONAL BASELINE TRACKER &amp; CSV EXPORT</span>
       </header>
 
-      <!-- Title & Plain-English Explanation -->
       <section class="space-y-3 max-w-3xl">
         <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">ADVANCED DATABASES &amp; HUMAN-CENTRED DESIGN</p>
         <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
           PulsePoint // Personal Recovery &amp; Baseline Tracker
         </h1>
         <p class="text-sm text-white/65 leading-relaxed">
-          Redesigned from an Honours database project to focus strictly on everyday signals anyone can measure—resting pulse, sleep hours, daily steps, and energy level. Rather than comparing people to generic textbook averages, it learns each person&rsquo;s own rolling baseline and explains shifts in plain English.
+          Create your own personal profile or explore sample baselines. Log everyday metrics anyone can measure—resting pulse, sleep hours, daily steps, and energy level—and export your structured history as a CSV spreadsheet at any time.
         </p>
         <p class="font-mono text-[11px] text-white/45">
           NOTE: Educational software engineering demonstration for personal trend tracking—not a clinical diagnostic tool.
         </p>
       </section>
 
-      <!-- Profile Switcher & Check-In Form -->
       <section class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#070707]">
-        <!-- Left Column: Profile & 10-Second Check-In -->
         <div class="lg:col-span-5 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 space-y-6">
           <div class="space-y-2">
-            <label for="pulse-persona" class="block font-mono text-[11px] uppercase text-white/60">
-              Select Client Profile
-            </label>
+            <div class="flex items-center justify-between gap-2">
+              <label for="pulse-persona" class="font-mono text-[11px] uppercase text-white/60">
+                Active Profile
+              </label>
+              <button
+                id="btn-toggle-new-profile"
+                type="button"
+                class="font-mono text-[10px] px-2 py-1 border border-white/25 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                + NEW PROFILE
+              </button>
+            </div>
             <select
               id="pulse-persona"
               class="w-full bg-black border border-white/25 px-3 py-2 text-xs text-white focus:outline-none focus:border-white"
             ></select>
             <p id="pulse-persona-note" class="text-xs text-white/50"></p>
+
+            <!-- Inline Create Profile Form -->
+            <form id="pulse-new-profile-form" class="hidden border border-white/20 bg-black/60 p-3 space-y-2.5 mt-2">
+              <input
+                id="new-profile-name"
+                type="text"
+                placeholder="Your Name or Label (e.g. Blessing)"
+                class="w-full bg-black border border-white/20 px-2.5 py-1.5 text-xs text-white"
+              />
+              <input
+                id="new-profile-note"
+                type="text"
+                placeholder="Goal or Focus (e.g. Daily Sleep & Training)"
+                class="w-full bg-black border border-white/20 px-2.5 py-1.5 text-xs text-white"
+              />
+              <button
+                type="submit"
+                class="w-full py-1.5 bg-white text-black font-mono text-[11px] font-semibold hover:bg-white/85 cursor-pointer"
+              >
+                CREATE PROFILE
+              </button>
+            </form>
           </div>
 
           <form id="pulse-checkin-form" class="space-y-4 border-t border-white/15 pt-5">
-            <span class="block font-mono text-[11px] uppercase text-white/60">Log Today&rsquo;s 10-Second Check-In</span>
+            <span class="block font-mono text-[11px] uppercase text-white/60">Log Daily Check-In</span>
 
             <div class="grid grid-cols-2 gap-3">
               <div>
@@ -110,9 +137,16 @@
                 SAVE CHECK-IN
               </button>
               <button
+                id="btn-pulse-export"
+                type="button"
+                class="py-2.5 px-3 border border-white/35 text-white hover:bg-white hover:text-black transition-colors cursor-pointer"
+              >
+                EXPORT .CSV &darr;
+              </button>
+              <button
                 id="btn-pulse-reset"
                 type="button"
-                class="py-2.5 px-3 border border-white/25 text-white/80 hover:bg-white hover:text-black transition-colors cursor-pointer"
+                class="py-2.5 px-3 border border-white/20 text-white/65 hover:bg-white hover:text-black transition-colors cursor-pointer"
               >
                 RESET
               </button>
@@ -120,10 +154,7 @@
           </form>
         </div>
 
-        <!-- Right Column: Plain-English Baseline Insights & SQL Inspector -->
-        <div id="pulse-dashboard" class="lg:col-span-7 p-6 sm:p-8 space-y-6 text-xs text-white/75">
-          <!-- Populated dynamically -->
-        </div>
+        <div id="pulse-dashboard" class="lg:col-span-7 p-6 sm:p-8 space-y-6 text-xs text-white/75"></div>
       </section>
     </div>
 
