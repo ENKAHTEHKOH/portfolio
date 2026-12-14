@@ -67,4 +67,17 @@ export const PROJECTS: ProjectArtifact[] = [
     liveUrl: '/artifacts/pulsepoint.html',
     repoUrl: 'https://github.com/enkahtehkoh/pulsepoint',
   },
+  {
+    id: 'chronos-timeline-correlator',
+    index: '04',
+    title: 'Chronos // Multi-Source Forensic Timeline Correlator',
+    status: 'SHIPPED',
+    summary:
+      'Normalises Windows Event Logs, browser history, and NTFS file-system records onto a single nanosecond timeline, applying causal and sequence rules to detect backdated files, system clock rollbacks, and cleared audit logs.',
+    stack: ['Python 3', 'TypeScript (BigInt)', 'NTFS MFT / EVTX', 'Causal Graph Verification'],
+    architectureNotes:
+      'Converts heterogeneous epochs (Windows 100-nanosecond FILETIME, WebKit microseconds, and ISO-8601 strings) into exact 64-bit UTC nanoseconds without floating-point drift. Cross-checks NTFS $STANDARD_INFORMATION against protected $FILE_NAME kernel timestamps, enforces EventRecordID monotonicity, and flags out-of-order executions.',
+    csConcepts: ['Distributed Time & Causality', 'Digital Forensics (NTFS/EVTX)', '64-Bit Epoch Normalisation', 'Anomaly & Invariant Checking'],
+    liveUrl: '/artifacts/chronos.html',
+  },
 ];

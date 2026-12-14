@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Artifact 04 // Chronos — Forensic Timeline Correlator &amp; Causality Engine</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
+    <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
+      <!-- Top Navigation Bar -->
+      <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
+        <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
+          &larr; RETURN TO CV
+        </a>
+        <span class="text-white/50">ARTIFACT // 04 &middot; NANOSECOND UTC NORMALISER &amp; CAUSAL AUDITOR</span>
+      </header>
+
+      <!-- Title & Plain-English Explanation -->
+      <section class="space-y-3 max-w-3xl">
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">DIGITAL FORENSICS &amp; DISTRIBUTED CAUSALITY</p>
+        <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
+          Chronos // Multi-Source Forensic Timeline Correlator
+        </h1>
+        <p class="text-sm text-white/65 leading-relaxed">
+          Unifies Windows Event Logs, browser history (WebKit epoch), and NTFS file-system records (Windows FILETIME) onto a single nanosecond timeline. Rather than trusting timestamps blindly, it checks cause-and-effect invariants to expose backdated files, system clock rollbacks, and deleted log entries in plain English.
+        </p>
+      </section>
+
+      <!-- Controls & Scenario Selector -->
+      <section class="border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/15 pb-5">
+          <div class="space-y-2 flex-1">
+            <label for="chronos-scenario" class="block font-mono text-[11px] uppercase text-white/60">
+              Select Forensic Artefact Bundle
+            </label>
+            <select
+              id="chronos-scenario"
+              class="w-full bg-black border border-white/25 px-3 py-2 text-xs text-white focus:outline-none focus:border-white"
+            ></select>
+            <p id="chronos-scenario-desc" class="text-xs text-white/55"></p>
+          </div>
+
+          <button
+            id="btn-run-chronos"
+            type="button"
+            class="px-5 py-2.5 bg-white text-black font-mono text-xs font-semibold hover:bg-white/85 transition-colors cursor-pointer shrink-0"
+          >
+            CORRELATE &amp; AUDIT TIMELINE
+          </button>
+        </div>
+
+        <!-- Audit Results Output -->
+        <div id="chronos-output" class="space-y-8 text-xs text-white/75">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </div>
+
+    <footer class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 border-t border-white/15 flex justify-between font-mono text-xs text-white/45">
+      <span>ARTIFACT 04 // CHRONOS</span>
+      <a href="/" class="text-white hover:underline">&larr; BACK TO CURRICULUM VITAE</a>
+    </footer>
+
+    <script type="module" src="/src/pages/chronos-page.ts"></script>
+  </body>
+</html>
