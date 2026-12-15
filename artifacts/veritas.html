@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Artifact 02 // Veritas — Research Claim &amp; Citation Verifier</title>
+    <title>Artifact 02 // Veritas — Hybrid Research &amp; Citation Verifier</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -13,29 +13,91 @@
   </head>
   <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
     <div class="max-w-5xl w-full mx-auto px-6 sm:px-10 py-6 space-y-12">
+      <!-- Top Navigation & Engine Telemetry Bar -->
       <header class="pb-6 border-b border-white/15 flex flex-wrap items-center justify-between gap-4 font-mono text-xs">
         <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
           &larr; RETURN TO CV
         </a>
-        <span class="text-white/50">ARTIFACT // 02 &middot; LOCAL FILE INGESTION &amp; CITATION EXPORT</span>
+        <div class="flex items-center gap-3">
+          <span id="veritas-engine-badge" class="px-2.5 py-1 border border-white/25 text-[10px] text-white/75">
+            PROBING LOCAL ENGINE...
+          </span>
+          <button
+            id="btn-reconnect-api"
+            type="button"
+            class="px-2.5 py-1 border border-white/15 text-[10px] text-white/50 hover:text-white hover:border-white/40 transition-colors cursor-pointer"
+            title="Re-check http://127.0.0.1:8000"
+          >
+            RECONNECT
+          </button>
+        </div>
       </header>
 
+      <!-- Title & Architecture Summary -->
       <section class="space-y-3 max-w-3xl">
-        <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">INFORMATION RETRIEVAL &amp; RESEARCH INTEGRITY</p>
+        <p class="font-mono text-xs uppercase tracking-[0.2em] text-white/50">INFORMATION RETRIEVAL &amp; SCHOLARLY VERIFICATION</p>
         <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
-          Veritas // Local-First Research &amp; Citation Checker
+          Veritas // Hybrid Research &amp; Citation Engine
         </h1>
         <p class="text-sm text-white/65 leading-relaxed">
-          Upload your local Markdown or plain-text research notes alongside your draft paragraph. Veritas cross-checks every sentence offline, flags altered statistics or unsupported statements, and lets you export your annotated draft with inline citations.
+          Cross-checks draft claims against local Markdown notes or indexed multi-page PDFs (via SQLite FTS5 &amp; BM25 ranking) and verifies external DOIs or paper titles against OpenAlex to generate clean BibTeX citations. Automatically falls back to an offline browser engine when the local FastAPI backend is offline.
         </p>
       </section>
 
+      <!-- Live Scholarly Reference & BibTeX Resolver (OpenAlex API) -->
+      <section class="border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-mono text-xs uppercase text-white font-medium">
+            A // Scholarly Reference &amp; BibTeX Resolver (OpenAlex API)
+          </span>
+          <span class="font-mono text-[10px] text-white/45">VERIFY DOIs OR PAPER TITLES AGAINST 250M+ WORKS</span>
+        </div>
+
+        <form id="scholar-verify-form" class="flex flex-col sm:flex-row gap-3">
+          <input
+            id="scholar-query-input"
+            type="text"
+            placeholder="Enter a DOI (e.g. 10.1145/3292500.3330701) or paper title (e.g. Attention Is All You Need)"
+            class="flex-1 bg-black/70 border border-white/20 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white/50"
+          />
+          <button
+            type="submit"
+            class="px-5 py-2.5 bg-white text-black font-mono text-xs font-semibold hover:bg-white/85 transition-colors cursor-pointer shrink-0"
+          >
+            VERIFY CITATION
+          </button>
+        </form>
+
+        <div id="scholar-output" class="hidden border border-white/15 bg-black/40 p-4 text-xs text-white/80 space-y-3"></div>
+      </section>
+
+      <!-- Main Claim Verification Workbench -->
       <section class="grid grid-cols-1 lg:grid-cols-12 border border-white/15 bg-[#070707]">
-        <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 space-y-4">
-          <div class="space-y-1.5">
+        <!-- Left Column: Corpus Ingestion & Draft Input -->
+        <div class="lg:col-span-6 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-white/15 space-y-5">
+          <!-- Persistent SQLite Library Drawer (Visible when FastAPI is online) -->
+          <div id="backend-corpus-panel" class="hidden border border-white/20 bg-black/50 p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 font-mono text-[10px]">
+              <span class="text-white font-semibold">PERSISTENT SQLITE FTS5 LIBRARY</span>
+              <input id="veritas-pdf-upload" type="file" accept=".pdf,.md,.txt,.csv" multiple class="hidden" />
+              <button
+                id="btn-upload-pdf"
+                type="button"
+                class="px-2.5 py-1 bg-white text-black font-semibold hover:bg-white/85 cursor-pointer"
+              >
+                + INDEX PDF / NOTE
+              </button>
+            </div>
+            <div id="indexed-docs-list" class="font-mono text-[11px] text-white/60 space-y-1">
+              No PDFs indexed yet. Upload a PDF to verify claims with exact page numbers.
+            </div>
+          </div>
+
+          <!-- Offline / Quick Paste Source Box -->
+          <div id="browser-source-panel" class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="citation-source-input" class="font-mono text-[11px] uppercase text-white/60">
-                1. Reference Notes (Paste or Upload .MD / .TXT)
+                1. Reference Notes (Paste or Load .MD / .TXT)
               </label>
               <input id="veritas-source-files" type="file" accept=".md,.txt,.csv" multiple class="hidden" />
               <button
@@ -48,7 +110,7 @@
             </div>
             <textarea
               id="citation-source-input"
-              rows="6"
+              rows="5"
               class="w-full bg-black/70 border border-white/20 p-3 text-xs text-white/85 leading-relaxed focus:outline-none focus:border-white/50"
             ></textarea>
           </div>
@@ -56,7 +118,7 @@
           <div class="space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <label for="citation-draft-input" class="font-mono text-[11px] uppercase text-white/60">
-                2. Draft Text (Paste or Load Draft File)
+                2. Draft Text to Audit
               </label>
               <input id="veritas-draft-file" type="file" accept=".md,.txt" class="hidden" />
               <button
@@ -69,7 +131,7 @@
             </div>
             <textarea
               id="citation-draft-input"
-              rows="6"
+              rows="5"
               class="w-full bg-black/70 border border-white/20 p-3 text-xs text-white/85 leading-relaxed focus:outline-none focus:border-white/50"
             ></textarea>
           </div>
@@ -99,9 +161,10 @@
           </div>
         </div>
 
+        <!-- Right Column: Audit Results -->
         <div id="citation-output" class="lg:col-span-6 p-6 sm:p-8 space-y-4 text-xs text-white/75">
           <div class="font-mono text-white/45">
-            CLICK &ldquo;VERIFY DRAFT CLAIMS&rdquo; TO AUDIT EVERY STATEMENT AGAINST YOUR REFERENCE NOTES.
+            CLICK &ldquo;VERIFY DRAFT CLAIMS&rdquo; TO AUDIT EVERY STATEMENT AGAINST YOUR SOURCES.
           </div>
         </div>
       </section>
