@@ -40,20 +40,6 @@ export const PROJECTS: ProjectArtifact[] = [
     repoUrl: 'https://github.com/enkahtehkoh/provenance',
   },
   {
-    id: 'veritas-citation-checker',
-    index: '02',
-    title: 'Veritas // Local-First Research & Citation Checker',
-    status: 'SHIPPED',
-    summary:
-      'An offline-first research assistant that cross-checks draft paragraphs against local notes or PDFs, attaching inline citations to verified facts and flagging unsupported claims or altered figures.',
-    stack: ['Python 3', 'TypeScript', 'Inverted Index', 'TF-IDF & Cosine Similarity'],
-    architectureNotes:
-      'Built from scratch without cloud AI APIs so unpublished academic manuscripts remain strictly private. Splits reference documents into overlapping passages, builds an in-memory inverted index for rapid lookup, and scores every draft sentence for lexical alignment, numeric accuracy, and negation consistency.',
-    csConcepts: ['Information Retrieval', 'Inverted Indexing', 'Vector Space Models', 'Local-First Privacy'],
-    liveUrl: '/artifacts/veritas.html',
-    repoUrl: 'https://github.com/enkahtehkoh/veritas',
-  },
-  {
     id: 'pulsepoint-baseline',
     index: '03',
     title: 'PulsePoint // Personal Wellness & Relational Baseline Engine',
