@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Veritas — Reference &amp; Missing Citation Checker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
+    <div class="max-w-4xl w-full mx-auto px-6 sm:px-10 py-6 space-y-10">
+      <header class="pb-5 border-b border-white/15 flex items-center justify-between font-mono text-xs">
+        <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
+          &larr; BACK TO PORTFOLIO
+        </a>
+        <span class="text-white/50">VERITAS // RESEARCH ASSISTANT</span>
+      </header>
+
+      <!-- Simple, Friendly Intro -->
+      <section class="space-y-3 max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
+          Check your references and spot missing citations.
+        </h1>
+        <p class="text-sm text-white/65 leading-relaxed">
+          Verify that your bibliography is real, or paste a draft to find claims that may need a source—without flagging your own results or conclusion. No installation or setup required.
+        </p>
+      </section>
+
+      <!-- Two Simple Tabs -->
+      <div class="flex border-b border-white/15 font-mono text-xs">
+        <button
+          id="tab-refs"
+          type="button"
+          class="px-5 py-3 border-b-2 border-white text-white font-semibold cursor-pointer"
+        >
+          1. CHECK MY REFERENCES
+        </button>
+        <button
+          id="tab-missing"
+          type="button"
+          class="px-5 py-3 border-b-2 border-transparent text-white/50 hover:text-white cursor-pointer"
+        >
+          2. FIND MISSING CITATIONS
+        </button>
+      </div>
+
+      <!-- TAB 1: Check Existing References -->
+      <section id="panel-refs" class="border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="ref-list-input" class="text-xs font-medium text-white/85">
+              Paste your bibliography, paper titles, or DOIs (one per line)
+            </label>
+            <button
+              id="btn-load-sample-refs"
+              type="button"
+              class="font-mono text-[10px] px-2.5 py-1 border border-white/20 text-white/70 hover:text-white hover:border-white/50 cursor-pointer"
+            >
+              TRY EXAMPLE
+            </button>
+          </div>
+          <textarea
+            id="ref-list-input"
+            rows="6"
+            placeholder="Paste one reference per line..."
+            class="w-full bg-black/70 border border-white/20 p-3.5 text-xs text-white/90 leading-relaxed focus:outline-none focus:border-white/60"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="btn-check-refs"
+            type="button"
+            class="px-5 py-2.5 bg-white text-black font-mono text-xs font-semibold hover:bg-white/85 cursor-pointer"
+          >
+            CHECK MY REFERENCES
+          </button>
+          <span id="ref-progress" class="font-mono text-[11px] text-white/50"></span>
+        </div>
+
+        <div id="ref-results" class="space-y-3 pt-2"></div>
+      </section>
+
+      <!-- TAB 2: Find Missing Citations (Section-Aware) -->
+      <section id="panel-missing" class="hidden border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="draft-input" class="text-xs font-medium text-white/85">
+              Paste your draft (include section headings like Introduction, Methods, Results)
+            </label>
+            <button
+              id="btn-load-sample-draft"
+              type="button"
+              class="font-mono text-[10px] px-2.5 py-1 border border-white/20 text-white/70 hover:text-white hover:border-white/50 cursor-pointer"
+            >
+              TRY EXAMPLE
+            </button>
+          </div>
+          <textarea
+            id="draft-input"
+            rows="8"
+            placeholder="## Introduction&#10;Studies show that 42.3% of automated bibliographies contain errors..."
+            class="w-full bg-black/70 border border-white/20 p-3.5 text-xs text-white/90 leading-relaxed focus:outline-none focus:border-white/60"
+          ></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button
+            id="btn-scan-draft"
+            type="button"
+            class="px-5 py-2.5 bg-white text-black font-mono text-xs font-semibold hover:bg-white/85 cursor-pointer"
+          >
+            FIND MISSING CITATIONS
+          </button>
+          <span id="draft-summary" class="font-mono text-[11px] text-white/50"></span>
+        </div>
+
+        <div id="draft-results" class="space-y-3 pt-2"></div>
+      </section>
+    </div>
+
+    <footer class="max-w-4xl w-full mx-auto px-6 sm:px-10 py-6 border-t border-white/15 flex flex-wrap justify-between gap-2 font-mono text-xs text-white/45">
+      <span>VERITAS // ZERO SETUP REQUIRED</span>
+      <span class="text-white/35">Runs privately in your browser &middot; OpenAlex metadata</span>
+    </footer>
+
+    <script type="module" src="/src/pages/veritas-page.ts"></script>
+  </body>
+</html>

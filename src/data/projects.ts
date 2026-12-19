@@ -67,4 +67,17 @@ export const PROJECTS: ProjectArtifact[] = [
     liveUrl: '/artifacts/chronos.html',
     repoUrl: 'https://github.com/enkahtehkoh/chronos',
   },
+  {
+  id: 'veritas-reference-checker',
+  index: '02',
+  title: 'Veritas // Reference & Missing Citation Checker',
+  status: 'SHIPPED',
+  summary:
+    'A zero-setup browser tool for researchers: verify messy bibliography lists against OpenAlex, or scan drafts to find uncited claims using section-aware filtering that avoids flagging your own results or conclusion.',
+  stack: ['TypeScript', 'OpenAlex API', 'Section-Aware NLP', 'Browser Caching'],
+  architectureNotes:
+    'Separates user simplicity from technical depth. Parses unstructured citations and DOIs, enforces client-side caching, segments drafts into canonical rhetorical sections, and weights citation risk so novel findings in Results/Conclusion are suppressed.',
+  csConcepts: ['Fuzzy Matching (Jaccard)', 'Rhetorical Section Weighting', 'Client-Side Caching', 'Async API Integration'],
+  liveUrl: '/artifacts/veritas.html',
+  },
 ];
