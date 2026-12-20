@@ -7,6 +7,7 @@ import {
 import {
   analyzeDraftSections,
   type AnalyzedSentence,
+  type RhetoricalSection,
 } from '../sandboxes/citation-worthiness';
 
 const SAMPLE_DRAFT = [
@@ -128,6 +129,9 @@ btnSampleRefs?.addEventListener('click', () => {
 btnCheckRefs?.addEventListener('click', runRefCheck);
 
 // --- TAB 2: Missing Citation Finder (Section-Aware) ---
+const sectionSelect = document.getElementById('section-select') as HTMLSelectElement | null;
+const yearFromInput = document.getElementById('year-from') as HTMLInputElement | null;
+const yearToInput = document.getElementById('year-to') as HTMLInputElement | null;
 const draftInput = document.getElementById('draft-input') as HTMLTextAreaElement | null;
 const btnSampleDraft = document.getElementById('btn-load-sample-draft');
 const btnScanDraft = document.getElementById('btn-scan-draft');
@@ -174,7 +178,8 @@ function renderSentenceCard(s: AnalyzedSentence): string {
 
 function runDraftScan(): void {
   if (!draftInput || !draftResults) return;
-  const analyzed = analyzeDraftSections(draftInput.value);
+  const chosenSection = (sectionSelect?.value || 'AUTO') as RhetoricalSection | 'AUTO';
+  const analyzed = analyzeDraftSections(draftInput.value, chosenSection);
   const flagged = analyzed.filter((s) => s.priority === 'HIGH' || s.priority === 'MEDIUM').length;
   if (draftSummary) {
     draftSummary.textContent = `Scanned ${analyzed.length} sentence(s) — ${flagged} may need a citation.`;
@@ -193,14 +198,18 @@ draftResults?.addEventListener('click', async (e) => {
   box.classList.remove('hidden');
   box.innerHTML = `<span class="font-mono text-[10px] text-white/45">Searching published papers...</span>`;
 
+  const rawFrom = Number(yearFromInput?.value || 1900);
+  const rawTo = Number(yearToInput?.value || 2026);
+  const minYear = Math.min(rawFrom, rawTo);
+  const maxYear = Math.max(rawFrom, rawTo);
+
   try {
-    const resp = await fetch(
-      `https://api.openalex.org/works?search=${encodeURIComponent(query)}&per-page=3`
-    );
+    const url = `https://api.openalex.org/works?search=${encodeURIComponent(query)}&filter=publication_year:${minYear}-${maxYear}&per-page=3`;
+    const resp = await fetch(url);
     const data = await resp.json();
     const works = data.results || [];
     if (works.length === 0) {
-      box.innerHTML = `<span class="text-white/50">No close matches found. Try shortening or rephrasing this claim.</span>`;
+      box.innerHTML = `<span class="text-white/50">No papers found between ${minYear} and ${maxYear}. Try widening the year range or rephrasing this claim.</span>`;
       return;
     }
     box.innerHTML = works
@@ -217,6 +226,8 @@ draftResults?.addEventListener('click', async (e) => {
 
 btnSampleDraft?.addEventListener('click', () => {
   if (draftInput) draftInput.value = SAMPLE_DRAFT;
+  if (sectionSelect) sectionSelect.value = 'AUTO';
   runDraftScan();
 });
 btnScanDraft?.addEventListener('click', runDraftScan);
+sectionSelect?.addEventListener('change', runDraftScan);

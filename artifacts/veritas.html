@@ -88,6 +88,51 @@
       <!-- TAB 2: Find Missing Citations (Section-Aware) -->
       <section id="panel-missing" class="hidden border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-6">
         <div class="space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label for="section-select" class="block text-xs font-medium text-white/85">
+                Which section is this text from?
+              </label>
+              <select
+                id="section-select"
+                class="w-full bg-black border border-white/25 px-3 py-2 text-xs text-white focus:outline-none focus:border-white"
+              >
+                <option value="AUTO">Auto-detect from headings</option>
+                <option value="INTRODUCTION">Introduction / Background</option>
+                <option value="RELATED_WORK">Literature Review / Related Work</option>
+                <option value="METHODOLOGY">Methodology / Methods</option>
+                <option value="RESULTS">Results / Findings</option>
+                <option value="DISCUSSION">Discussion</option>
+                <option value="CONCLUSION">Conclusion</option>
+                <option value="ABSTRACT">Abstract</option>
+              </select>
+            </div>
+
+            <div class="space-y-1.5">
+              <label class="block text-xs font-medium text-white/85">
+                Preferred citation years
+              </label>
+              <div class="flex items-center gap-2">
+                <input
+                  id="year-from"
+                  type="number"
+                  min="1900"
+                  max="2026"
+                  value="2018"
+                  class="w-full bg-black border border-white/25 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-white"
+                />
+                <span class="text-white/40 text-xs">to</span>
+                <input
+                  id="year-to"
+                  type="number"
+                  min="1900"
+                  max="2026"
+                  value="2026"
+                  class="w-full bg-black border border-white/25 px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-white"
+                />
+              </div>
+            </div>
+          </div>
           <div class="flex items-center justify-between gap-2">
             <label for="draft-input" class="text-xs font-medium text-white/85">
               Paste your draft (include section headings like Introduction, Methods, Results)

@@ -101,10 +101,13 @@ function scoreSentenceWorthiness(sentence: string): { score: number; reason: str
 }
 
 // Main Pipeline: FR1 -> FR2 -> FR3
-export function analyzeDraftSections(draftText: string): AnalyzedSentence[] {
+export function analyzeDraftSections(
+  draftText: string,
+  forcedSection: RhetoricalSection | 'AUTO' = 'AUTO'
+): AnalyzedSentence[] {
   const lines = draftText.split(/\r?\n/);
-  let currentSection: RhetoricalSection = 'UNKNOWN';
-  let currentHeading = 'Unsectioned Text';
+  let currentSection: RhetoricalSection = forcedSection === 'AUTO' ? 'UNKNOWN' : forcedSection;
+  let currentHeading = forcedSection === 'AUTO' ? 'Unsectioned Text' : forcedSection;
   const results: AnalyzedSentence[] = [];
   let idCounter = 1;
 
@@ -112,11 +115,13 @@ export function analyzeDraftSections(draftText: string): AnalyzedSentence[] {
     const trimmed = line.trim();
     if (!trimmed) continue;
 
-    const detectedSection = classifyHeading(trimmed);
-    if (detectedSection) {
-      currentSection = detectedSection;
-      currentHeading = trimmed.replace(/^#+\s*/, '').replace(/^\\(?:sub)?section\*?\{|\}$/g, '');
-      continue;
+    if (forcedSection === 'AUTO') {
+      const detectedSection = classifyHeading(trimmed);
+      if (detectedSection) {
+        currentSection = detectedSection;
+        currentHeading = trimmed.replace(/^#+\s*/, '').replace(/^\\(?:sub)?section\*?\{|\}$/g, '');
+        continue;
+      }
     }
 
     // Split paragraph line into individual sentences
