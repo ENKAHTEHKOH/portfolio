@@ -10,6 +10,7 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, 'index.html'),
         provenance: resolve(import.meta.dirname, 'artifacts/provenance.html'),
+        veritas: resolve(import.meta.dirname, 'artifacts/veritas.html'),
         pulsepoint: resolve(import.meta.dirname, 'artifacts/pulsepoint.html'),
         chronos: resolve(import.meta.dirname, 'artifacts/chronos.html'),
       },
