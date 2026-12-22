@@ -13,6 +13,7 @@ export default defineConfig({
         veritas: resolve(import.meta.dirname, 'artifacts/veritas.html'),
         pulsepoint: resolve(import.meta.dirname, 'artifacts/pulsepoint.html'),
         chronos: resolve(import.meta.dirname, 'artifacts/chronos.html'),
+        crate: resolve(import.meta.dirname, 'artifacts/crate.html'),
       },
     },
   },

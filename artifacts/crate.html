@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Crate — DJ Discovery &amp; Harmonic Set Builder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="bg-[#050505] text-[#FAFAFA] antialiased selection:bg-white selection:text-black min-h-screen flex flex-col justify-between">
+    <div class="max-w-4xl w-full mx-auto px-6 sm:px-10 py-6 space-y-10">
+      <header class="pb-5 border-b border-white/15 flex items-center justify-between font-mono text-xs">
+        <a href="/" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black transition-colors">
+          &larr; BACK TO PORTFOLIO
+        </a>
+        <span class="text-white/50">CRATE // HARMONIC SET BUILDER</span>
+      </header>
+
+      <section class="space-y-3 max-w-2xl">
+        <h1 class="text-3xl sm:text-4xl font-medium tracking-tight text-white">
+          Discover tracks &amp; build harmonic sets.
+        </h1>
+        <p class="text-sm text-white/65 leading-relaxed">
+          Search a seed artist or vibe to pull playable 30-second previews, sequence them along an energy curve with Camelot Wheel logic, and export your dig sheet. No local audio downloads required.
+        </p>
+      </section>
+
+      <!-- Controls -->
+      <section class="border border-white/15 bg-[#070707] p-6 sm:p-8 space-y-6">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div class="sm:col-span-2 space-y-1.5">
+            <label for="crate-query" class="block text-xs font-medium text-white/85">
+              Seed track, artist, or vibe
+            </label>
+            <input
+              id="crate-query"
+              type="text"
+              value="Kabza De Small Amapiano"
+              placeholder="e.g. Black Coffee Afro House"
+              class="w-full bg-black border border-white/25 px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-white"
+            />
+          </div>
+
+          <div class="space-y-1.5">
+            <label for="crate-curve" class="block text-xs font-medium text-white/85">
+              Energy curve
+            </label>
+            <select
+              id="crate-curve"
+              class="w-full bg-black border border-white/25 px-3 py-2.5 text-xs text-white focus:outline-none focus:border-white"
+            >
+              <option value="WARM_UP">Warm-Up (Steady rise)</option>
+              <option value="PEAK_TIME">Peak Time (High energy)</option>
+              <option value="ROLLERCOASTER">Rollercoaster (Build &amp; drop)</option>
+              <option value="COOL_DOWN">Cool-Down (Descent)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button
+              id="btn-search-crate"
+              type="button"
+              class="px-5 py-2.5 bg-white text-black font-mono text-xs font-semibold hover:bg-white/85 cursor-pointer"
+            >
+              BUILD CRATE
+            </button>
+            <button
+              id="btn-resequence"
+              type="button"
+              class="px-4 py-2.5 border border-white/25 text-white font-mono text-xs hover:bg-white hover:text-black cursor-pointer"
+            >
+              RE-SEQUENCE
+            </button>
+          </div>
+          <span id="crate-status" class="font-mono text-[11px] text-white/50"></span>
+        </div>
+
+        <!-- Export Bar -->
+        <div id="export-bar" class="hidden pt-4 border-t border-white/10 flex flex-wrap items-center gap-2 font-mono text-[10px]">
+          <span class="text-white/45 mr-2">EXPORT CRATE:</span>
+          <button id="btn-export-csv" type="button" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black cursor-pointer">
+            .CSV DIG SHEET
+          </button>
+          <button id="btn-export-m3u8" type="button" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black cursor-pointer">
+            .M3U8 PLAYLIST
+          </button>
+          <button id="btn-export-json" type="button" class="px-3 py-1.5 border border-white/25 text-white hover:bg-white hover:text-black cursor-pointer">
+            .JSON
+          </button>
+        </div>
+
+        <!-- Ordered Setlist -->
+        <div id="crate-results" class="space-y-3 pt-2"></div>
+      </section>
+    </div>
+
+    <footer class="max-w-4xl w-full mx-auto px-6 sm:px-10 py-6 border-t border-white/15 flex flex-wrap justify-between gap-2 font-mono text-xs text-white/45">
+      <span>CRATE // ZERO DOWNLOADS</span>
+      <span class="text-white/35">iTunes Search API &middot; Beam Search Sequencer</span>
+    </footer>
+
+    <script type="module" src="/src/pages/crate-page.ts"></script>
+  </body>
+</html>

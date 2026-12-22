@@ -80,4 +80,17 @@ export const PROJECTS: ProjectArtifact[] = [
     liveUrl: '/artifacts/chronos.html',
     repoUrl: 'https://github.com/enkahtehkoh/chronos',
   },
+  {
+  id: 'crate-harmonic-set-builder',
+  index: '05', 
+  title: 'Crate // Harmonic Set Builder',
+  status: 'SHIPPED',
+  summary:
+    'A browser-first DJ crate-discovery and set-building tool. Searches the iTunes catalog for playable 30-second previews, sequences tracks along a target energy curve using Camelot Wheel math and Beam Search, and exports ready-to-dig .csv, .m3u8, and .json crates—with zero local audio downloads.',
+  stack: ['TypeScript', 'iTunes Search API', 'Beam Search', 'Modular Arithmetic'],
+  architectureNotes:
+    'Decouples discovery from heavy local DSP. Normalizes noisy external API payloads into a typed TrackNode schema (Adapter pattern), deduplicates with an O(1) Set, models the 12-hour Camelot Wheel via modular arithmetic, and runs a width-5 Beam Search to balance harmonic compatibility, BPM tolerance, and target energy curves.',
+  csConcepts: ['Adapter Pattern', 'Modular Arithmetic (Z₁₂)', 'Weighted Graph Cost', 'Beam Search vs. Greedy'],
+  liveUrl: '/artifacts/crate.html',
+},
 ];

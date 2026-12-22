@@ -18,20 +18,20 @@ export interface AnalyzedSentence {
   hasCitation: boolean;
   sentenceOnlyScore: number; // Baseline C(s) ignoring section context
   sectionWeight: number;     // W(section)
-  finalRiskScore: number;    // C(s) * W(section)
+  finalRiskScore: number;    // min(1, C(s) + paragraphGapBoost) * W(section)
   priority: PriorityLevel;
   reasonCode: string;
   searchQuery: string;       // Clean query sent to OpenAlex if user wants candidates
 }
 
-// FR3: Rhetorical Section Weights (Empirical Priors)
+// FR3: Rhetorical Section Weights (Tightened for better recall in real papers)
 const SECTION_WEIGHTS: Record<RhetoricalSection, number> = {
-  RELATED_WORK: 1.35,
-  INTRODUCTION: 1.2,
-  METHODOLOGY: 1.1,
+  RELATED_WORK: 1.45,
+  INTRODUCTION: 1.3,
+  METHODOLOGY: 1.15,
   UNKNOWN: 1.0,
-  DISCUSSION: 0.85,
-  RESULTS: 0.3,
+  DISCUSSION: 0.9,
+  RESULTS: 0.35,
   CONCLUSION: 0.25,
   ABSTRACT: 0.2,
 };
@@ -41,7 +41,9 @@ export function classifyHeading(line: string): RhetoricalSection | null {
   const trimmed = line.trim();
   const mdMatch = trimmed.match(/^#{1,3}\s+(.+)/);
   const texMatch = trimmed.match(/^\\(?:sub)?section\*?\{([^}]+)\}/i);
-  const plainMatch = trimmed.match(/^(?:[0-9.]+\s+)?(Abstract|Introduction|Background|Related Work|Literature Review|Methodology|Methods|Materials and Methods|Results|Findings|Discussion|Conclusion|Conclusions)$/i);
+  const plainMatch = trimmed.match(
+    /^(?:[0-9.]+\s+)?(Abstract|Introduction|Background|Related Work|Literature Review|Methodology|Methods|Materials and Methods|Results|Findings|Discussion|Conclusion|Conclusions)$/i
+  );
 
   const headingText = (mdMatch?.[1] || texMatch?.[1] || plainMatch?.[1] || '').toLowerCase().trim();
   if (!headingText) return null;
@@ -70,27 +72,63 @@ function scoreSentenceWorthiness(sentence: string): { score: number; reason: str
   let score = 0.0;
   const reasons: string[] = [];
 
-  // Quantitative / Statistical claims (%, counts, p-values)
-  if (/\b\d+(?:\.\d+)?%\b|\bp\s*[<>=]\s*0\.\d+\b|\b\d{1,3}(?:,\d{3})+\b/.test(sentence)) {
+  // 1. Quantitative / Statistical claims (%, counts, p-values, units/measurements)
+  if (
+    /\b\d+(?:\.\d+)?%\b|\bp\s*[<>=]\s*0\.\d+\b|\b\d{1,3}(?:,\d{3})+\b|\b\d+(?:\.\d+)?\s*(?:mg|kg|ml|hz|ms|km|million|billion|fold)\b/i.test(
+      sentence
+    )
+  ) {
     score += 0.65;
-    reasons.push('Uncited quantitative claim');
+    reasons.push('Uncited quantitative or statistical claim');
   }
 
-  // External attribution / Prior literature cues
-  if (/\b(studies show|research indicates|prior work|previous studies|widely adopted|literature suggests|benchmark|state-of-the-art|historically|established by|proposed by)\b/.test(lower)) {
+  // 2. External attribution / Prior literature cues
+  if (
+    /\b(studies show|research indicates|has been shown|have been shown|prior work|previous studies|widely adopted|literature suggests|benchmark|state-of-the-art|historically|established by|proposed by|reported that|documented|demonstrated that|known to|increasingly)\b/.test(
+      lower
+    )
+  ) {
     score += 0.6;
-    reasons.push('External literature claim without source');
+    reasons.push('External literature or prior finding without source');
   }
 
-  // External methods / named algorithms or datasets
-  if (/\b(using the|based on the|adapted from|algorithm|framework|dataset|protocol|standard|guideline)\b/.test(lower)) {
+  // 3. Causal, comparative, or mechanistic claims (common in biology/CS/medicine)
+  if (
+    /\b(causes|leads to|associated with|correlated with|plays a role in|results in|reduces|increases|improves|outperforms|higher than|lower than|more effective|less effective|compared to|responsible for|induces|inhibits|regulates|enables|prevents)\b/.test(
+      lower
+    )
+  ) {
+    score += 0.4;
+    reasons.push('Factual, causal, or comparative claim may need backing');
+  }
+
+  // 4. Passive / Declarative academic assertions (catches domain facts without magic keywords)
+  if (
+    /\b(is|are|was|were)\s+(?:commonly|widely|frequently|typically|primarily|largely|often|directly)?\s*(?:mediated|driven|caused|characterized|defined|synthesized|expressed|classified|derived|observed|linked|used)\s+(?:by|in|as|from|to|with)\b/.test(
+      lower
+    )
+  ) {
     score += 0.35;
-    reasons.push('Method or framework referenced without citation');
+    reasons.push('Declarative/passive domain claim may require a source');
   }
 
-  // First-person / Own-contribution discount (helps avoid flagging author's own work)
-  if (/\b(we propose|we introduce|our results|our model|our findings|in this paper|in this study|we observed|our experiment)\b/.test(lower)) {
-    score -= 0.45;
+  // 5. External methods, tools, or named definitions
+  if (
+    /\b(using the|based on the|adapted from|algorithm|framework|dataset|protocol|standard|guideline|model|method|technique|defined as|typically|commonly used)\b/.test(
+      lower
+    )
+  ) {
+    score += 0.3;
+    reasons.push('Method, tool, or definition referenced without citation');
+  }
+
+  // 6. Gentler first-person discount (so "we used X protocol" still gets flagged)
+  if (
+    /\b(we propose|we introduce|our results|our model|our findings|in this paper|in this study|we observed|our experiment|our analysis)\b/.test(
+      lower
+    )
+  ) {
+    score -= 0.25;
   }
 
   const clamped = Math.max(0, Math.min(1, score));
@@ -107,7 +145,8 @@ export function analyzeDraftSections(
 ): AnalyzedSentence[] {
   const lines = draftText.split(/\r?\n/);
   let currentSection: RhetoricalSection = forcedSection === 'AUTO' ? 'UNKNOWN' : forcedSection;
-  let currentHeading = forcedSection === 'AUTO' ? 'Unsectioned Text' : forcedSection;
+  let currentHeading =
+    forcedSection === 'AUTO' ? 'Unsectioned Text' : forcedSection.replace('_', ' ');
   const results: AnalyzedSentence[] = [];
   let idCounter = 1;
 
@@ -119,7 +158,9 @@ export function analyzeDraftSections(
       const detectedSection = classifyHeading(trimmed);
       if (detectedSection) {
         currentSection = detectedSection;
-        currentHeading = trimmed.replace(/^#+\s*/, '').replace(/^\\(?:sub)?section\*?\{|\}$/g, '');
+        currentHeading = trimmed
+          .replace(/^#+\s*/, '')
+          .replace(/^\\(?:sub)?section\*?\{|\}$/g, '');
         continue;
       }
     }
@@ -130,11 +171,21 @@ export function analyzeDraftSections(
       .map((s) => s.trim())
       .filter((s) => s.length > 20);
 
+    // Paragraph-level context: boost sentences slightly if the entire paragraph has 0 citations
+    const paragraphHasAnyCitation = sentences.some((s) => hasExistingCitation(s));
+    const isLiteratureHeavySection =
+      currentSection === 'INTRODUCTION' ||
+      currentSection === 'RELATED_WORK' ||
+      currentSection === 'METHODOLOGY';
+    const paragraphGapBoost =
+      !paragraphHasAnyCitation && sentences.length >= 2 && isLiteratureHeavySection ? 0.12 : 0;
+
     for (const sentence of sentences) {
       const cited = hasExistingCitation(sentence);
       const { score: baseScore, reason } = scoreSentenceWorthiness(sentence);
       const weight = SECTION_WEIGHTS[currentSection];
-      const finalRisk = Math.round(baseScore * weight * 100) / 100;
+      const finalRisk =
+        Math.round(Math.min(1, baseScore + paragraphGapBoost) * weight * 100) / 100;
 
       let priority: PriorityLevel = 'SUPPRESSED';
       let reasonCode = reason;
@@ -142,11 +193,11 @@ export function analyzeDraftSections(
       if (cited) {
         priority = 'ALREADY_CITED';
         reasonCode = 'Contains existing citation marker';
-      } else if (finalRisk >= 0.65) {
+      } else if (finalRisk >= 0.58) {
         priority = 'HIGH';
-      } else if (finalRisk >= 0.4) {
+      } else if (finalRisk >= 0.32) {
         priority = 'MEDIUM';
-      } else if (baseScore >= 0.5 && weight <= 0.35) {
+      } else if (baseScore >= 0.4 && weight <= 0.35) {
         priority = 'SUPPRESSED';
         reasonCode = `Suppressed in ${currentSection} (likely author's own finding or summary)`;
       } else {
@@ -179,8 +230,22 @@ export function analyzeDraftSections(
 
 // Non-Functional Evaluation: Built-In Benchmark (Sentence-Only vs. Section-Aware)
 export interface BenchmarkMetrics {
-  sentenceOnly: { tp: number; fp: number; fn: number; precision: number; recall: number; f1: number };
-  sectionAware: { tp: number; fp: number; fn: number; precision: number; recall: number; f1: number };
+  sentenceOnly: {
+    tp: number;
+    fp: number;
+    fn: number;
+    precision: number;
+    recall: number;
+    f1: number;
+  };
+  sectionAware: {
+    tp: number;
+    fp: number;
+    fn: number;
+    precision: number;
+    recall: number;
+    f1: number;
+  };
 }
 
 function calcMetrics(tp: number, fp: number, fn: number) {
@@ -200,13 +265,17 @@ function calcMetrics(tp: number, fp: number, fn: number) {
 export function runSectionAwareBenchmark(
   labeled: Array<{ text: string; section: RhetoricalSection; needsCitation: boolean }>
 ): BenchmarkMetrics {
-  let soTp = 0, soFp = 0, soFn = 0;
-  let saTp = 0, saFp = 0, saFn = 0;
+  let soTp = 0,
+    soFp = 0,
+    soFn = 0;
+  let saTp = 0,
+    saFp = 0,
+    saFn = 0;
 
   for (const item of labeled) {
     const { score: base } = scoreSentenceWorthiness(item.text);
-    const soPred = base >= 0.5;
-    const saPred = base * SECTION_WEIGHTS[item.section] >= 0.4;
+    const soPred = base >= 0.32;
+    const saPred = base * SECTION_WEIGHTS[item.section] >= 0.32;
 
     if (soPred && item.needsCitation) soTp++;
     else if (soPred && !item.needsCitation) soFp++;
