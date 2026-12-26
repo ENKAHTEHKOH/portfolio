@@ -27,6 +27,15 @@ function triggerDownload(filename: string, content: string, mime: string): void 
   URL.revokeObjectURL(url);
 }
 
+// Color-code transition quality from the sequencer's transitionCost
+function getTransitionBadgeClass(cost: number, note: string): string {
+  if (note.includes('Opening track')) return 'border-white/20 text-white/60';
+  if (note.includes('Key missing')) return 'border-zinc-500/40 text-zinc-400';
+  if (cost <= 0.35) return 'border-emerald-500/40 text-emerald-300 bg-emerald-500/10';
+  if (cost <= 0.9) return 'border-amber-500/40 text-amber-300 bg-amber-500/10';
+  return 'border-rose-500/40 text-rose-300 bg-rose-500/10';
+}
+
 function renderSetlist(): void {
   if (!resultsEl) return;
   if (currentSet.length === 0) {
@@ -41,6 +50,10 @@ function renderSetlist(): void {
       const t = step.track;
       const bpmVal = t.bpm ?? '';
       const keyVal = t.camelotCode ?? '';
+      const targetPct = Math.round(step.targetEnergy * 100);
+      const actualPct = Math.round(t.energyScore * 100);
+      const badgeClass = getTransitionBadgeClass(step.transitionCost, step.transitionNote);
+
       return `
         <div class="border border-white/15 bg-black/50 p-4 space-y-3 text-xs">
           <div class="flex flex-wrap items-start justify-between gap-3">
@@ -51,25 +64,43 @@ function renderSetlist(): void {
                   : `<div class="w-12 h-12 border border-white/15 bg-white/5 shrink-0"></div>`
               }
               <div class="space-y-0.5">
-                <div class="font-mono text-[10px] text-white/45">#${String(step.position).padStart(2, '0')} &middot; ${t.genre}${t.releaseYear ? ` &middot; ${t.releaseYear}` : ''}</div>
+                <div class="font-mono text-[10px] text-white/45">
+                  #${String(step.position).padStart(2, '0')} &middot; ${t.genre}${t.releaseYear ? ` &middot; ${t.releaseYear}` : ''}${(t as any).isrc ? ` &middot; ISRC: ${(t as any).isrc}` : ''}
+                </div>
                 <div class="text-white font-medium text-sm">${t.title}</div>
                 <div class="text-white/65">${t.artist}</div>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 font-mono text-[10px]">
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[10px]">
               <label class="text-white/45">BPM
                 <input data-id="${t.id}" data-field="bpm" type="number" min="40" max="220" value="${bpmVal}" placeholder="—" class="ml-1 w-14 bg-black border border-white/25 px-1.5 py-1 text-white" />
               </label>
               <label class="text-white/45">KEY
                 <input data-id="${t.id}" data-field="camelotCode" type="text" maxlength="3" value="${keyVal}" placeholder="8A" class="ml-1 w-12 bg-black border border-white/25 px-1.5 py-1 text-white uppercase" />
               </label>
+              <button
+                type="button"
+                data-enrich-id="${t.id}"
+                class="px-2.5 py-1 border border-white/25 text-white/80 hover:bg-white hover:text-black cursor-pointer transition-colors"
+              >
+                ENRICH
+              </button>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-white/55">
-            <span>${step.transitionNote}</span>
-            <span class="font-mono text-[10px] text-white/40">Target Energy: ${Math.round(step.targetEnergy * 100)}%</span>
+          <!-- Color-coded transition badge + Energy Curve bar -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="px-2 py-0.5 border font-mono text-[10px] ${badgeClass}">
+              ${step.transitionNote}
+            </span>
+            <div class="flex items-center gap-2 font-mono text-[10px] text-white/45">
+              <span>E: ${actualPct}% / Target ${targetPct}%</span>
+              <div class="relative w-24 h-1.5 bg-white/10 overflow-hidden">
+                <div class="absolute inset-y-0 left-0 bg-white/70" style="width: ${actualPct}%"></div>
+                <div class="absolute inset-y-0 w-0.5 bg-emerald-400" style="left: ${targetPct}%"></div>
+              </div>
+            </div>
           </div>
 
           ${
@@ -124,6 +155,39 @@ resultsEl?.addEventListener('change', (e) => {
     track.bpm = Number.isFinite(val) && val > 0 ? val : null;
   } else if (field === 'camelotCode') {
     track.camelotCode = target.value.trim().toUpperCase() || null;
+  }
+});
+
+// Delegated click listener for lazy MusicBrainz enrichment
+resultsEl?.addEventListener('click', async (e) => {
+  const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-enrich-id]');
+  if (!btn) return;
+
+  const id = btn.getAttribute('data-enrich-id');
+  const track = candidates.find((c) => c.id === id);
+  if (!track) return;
+
+  btn.disabled = true;
+  btn.textContent = 'ENRICHING...';
+
+  try {
+    const res = await fetch(
+      `/api/crate/enrich?artist=${encodeURIComponent(track.artist)}&title=${encodeURIComponent(track.title)}`
+    );
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data: { genre?: string; releaseYear?: number | null; isrc?: string | null } = await res.json();
+
+    if (data.genre) track.genre = data.genre;
+    if (data.releaseYear) track.releaseYear = data.releaseYear;
+    if (data.isrc) (track as any).isrc = data.isrc;
+
+    renderSetlist();
+  } catch {
+    btn.textContent = 'FAILED';
+    setTimeout(() => {
+      btn.disabled = false;
+      btn.textContent = 'ENRICH';
+    }, 1500);
   }
 });
 
