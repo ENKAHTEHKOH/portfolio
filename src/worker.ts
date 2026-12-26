@@ -1,5 +1,7 @@
 export interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
+  FREQBLOG_API_KEY: string;
+  SONOVAULT_API_KEY: string;
 }
 
 interface TrackNode {
@@ -15,6 +17,8 @@ interface TrackNode {
   bpm: number | null;
   camelotCode: string | null;
   energyScore: number;
+  isrc?: string | null;
+  source?: string;
 }
 
 interface DeezerTrack {
@@ -92,11 +96,43 @@ async function fetchRelatedArtistCrate(q: string, limit: number): Promise<Deezer
   return tracks.slice(0, limit);
 }
 
+async function enrichWithMusicBrainz(node: TrackNode): Promise<Partial<TrackNode>> {
+  const query = `recording:"${node.title}" AND artist:"${node.artist}"`;
+  const url = `https://musicbrainz.org/ws/2/recording/?query=${encodeURIComponent(
+    query
+  )}&fmt=json&limit=1`;
+
+  const res = await fetch(url, {
+    headers: {
+      // Required by MusicBrainz API etiquette
+      'User-Agent': 'CrateHarmonicBuilder/1.0 (https://portfolio.enkahtehkoh.workers.dev)',
+      Accept: 'application/json',
+    },
+  });
+  if (!res.ok) return {};
+
+  const data: any = await res.json();
+  const rec = data.recordings?.[0];
+  if (!rec) return {};
+
+  const firstTag = rec.tags?.[0]?.name;
+  const firstIsrc = rec.isrcs?.[0] || null;
+  const releaseYear = rec['first-release-date']
+    ? Number(String(rec['first-release-date']).slice(0, 4))
+    : null;
+
+  return {
+    genre: firstTag ? String(firstTag) : node.genre,
+    isrc: firstIsrc,
+    releaseYear: Number.isFinite(releaseYear) ? releaseYear : node.releaseYear,
+  };
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
 
-    // Intercept API route for DJ Crate Discovery
+    // 1. Discovery route
     if (url.pathname === '/api/crate/discover') {
       const q = (url.searchParams.get('q') || '').trim();
       const limit = Math.min(Number(url.searchParams.get('limit') || 30), 50);
@@ -137,7 +173,7 @@ export default {
         return new Response(JSON.stringify(nodes), {
           headers: {
             'Content-Type': 'application/json',
-            'Cache-Control': 'public, max-age=300', // Edge-cache for 5 minutes
+            'Cache-Control': 'public, max-age=300',
           },
         });
       } catch {
@@ -148,7 +184,50 @@ export default {
       }
     }
 
-    // All other routes serve your static Vite portfolio assets
+    // 2. Lazy enrichment route
+    else if (url.pathname === '/api/crate/enrich') {
+      const artist = (url.searchParams.get('artist') || '').trim();
+      const title = (url.searchParams.get('title') || '').trim();
+
+      if (!artist || !title) {
+        return new Response(JSON.stringify({ error: 'Missing artist or title' }), {
+          status: 400,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      const dummy: TrackNode = {
+        id: `${artist}::${title}`,
+        title,
+        artist,
+        album: '',
+        genre: 'Unknown',
+        releaseYear: null,
+        durationSec: 0,
+        previewUrl: null,
+        artworkUrl: null,
+        bpm: null,
+        camelotCode: null,
+        energyScore: 0.5,
+      };
+
+      const mbData = await enrichWithMusicBrainz(dummy).catch(() => ({}));
+
+      return new Response(
+        JSON.stringify({
+          ...mbData,
+          hasAudioFeatureKey: Boolean(env.FREQBLOG_API_KEY || env.SONOVAULT_API_KEY),
+        }),
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            'Cache-Control': 'public, max-age=86400',
+          },
+        }
+      );
+    }
+
+    // 3. Final fallback: serve static Vite portfolio assets
     return env.ASSETS.fetch(request);
   },
 };
