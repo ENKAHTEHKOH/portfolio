@@ -27,7 +27,7 @@ function renderReports(reports: BrowserForensicReport[]): void {
         <div class="border border-white/15 bg-black/40 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
             <span class="text-white font-semibold">${escapeHtml(report.filename)}</span>
-            <span class="px-2 py-0.5 bg-white text-black font-semibold text-[10px]">${report.detectedFormat}</span>
+            <span class="px-2 py-0.5 bg-white text-black font-semibold text-[10px]">${escapeHtml(report.detectedFormat)}</span>
           </div>
 
           <div class="grid grid-cols-3 gap-2 text-[11px]">
@@ -57,8 +57,8 @@ function renderReports(reports: BrowserForensicReport[]): void {
                   `<div class="text-[11px] leading-relaxed">
                     <span class="px-1.5 py-0.5 border border-white/25 text-[9px] mr-1.5 ${
                       f.severity === 'ANOMALY' ? 'bg-white text-black font-semibold' : 'text-white/80'
-                    }">${f.severity}</span>
-                    <span class="text-white/90">[${f.category}]</span> ${escapeHtml(f.message)}
+                    }">${escapeHtml(f.severity)}</span>
+                    <span class="text-white/90">[${escapeHtml(f.category)}]</span> ${escapeHtml(f.message)}
                   </div>`
               )
               .join('')}
