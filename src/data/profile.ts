@@ -40,7 +40,7 @@ export const PROFILE = {
         github: 'https://www.github.com/enkahtehkoh',
         linkedin: 'https://www.linkedin.com/in/enkahtehkoh',
         x: 'https://x.com/enkahtehkoh',
-        cvPdfPath: './public/cv.pdf',
+        cvPdfPath: './cv.pdf',
     },
 
     education: [
