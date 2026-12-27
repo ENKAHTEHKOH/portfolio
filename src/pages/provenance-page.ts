@@ -4,6 +4,7 @@ import {
   buildSyntheticTamperedPng,
   type BrowserForensicReport,
 } from '../sandboxes/forensics';
+import { escapeHtml } from '../utils/escape';
 
 const dropzone = document.getElementById('forensic-dropzone');
 const fileInput = document.getElementById('forensic-file-input') as HTMLInputElement | null;
@@ -25,7 +26,7 @@ function renderReports(reports: BrowserForensicReport[]): void {
       return `
         <div class="border border-white/15 bg-black/40 p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2 border-b border-white/15 pb-2.5">
-            <span class="text-white font-semibold">${report.filename}</span>
+            <span class="text-white font-semibold">${escapeHtml(report.filename)}</span>
             <span class="px-2 py-0.5 bg-white text-black font-semibold text-[10px]">${report.detectedFormat}</span>
           </div>
 
@@ -43,7 +44,7 @@ function renderReports(reports: BrowserForensicReport[]): void {
             metaEntries.length > 0
               ? `<div class="border-t border-white/10 pt-2 space-y-1">
                   ${metaEntries
-                    .map(([k, v]) => `<div class="text-[11px]"><span class="text-white/50">${k}:</span> <span class="text-white">${v}</span></div>`)
+                    .map(([k, v]) => `<div class="text-[11px]"><span class="text-white/50">${escapeHtml(k)}:</span> <span class="text-white">${escapeHtml(v)}</span></div>`)
                     .join('')}
                 </div>`
               : ''
@@ -57,7 +58,7 @@ function renderReports(reports: BrowserForensicReport[]): void {
                     <span class="px-1.5 py-0.5 border border-white/25 text-[9px] mr-1.5 ${
                       f.severity === 'ANOMALY' ? 'bg-white text-black font-semibold' : 'text-white/80'
                     }">${f.severity}</span>
-                    <span class="text-white/90">[${f.category}]</span> ${f.message}
+                    <span class="text-white/90">[${f.category}]</span> ${escapeHtml(f.message)}
                   </div>`
               )
               .join('')}

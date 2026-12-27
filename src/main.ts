@@ -5,6 +5,7 @@ import { TesseractEngine, TIMELINE_MILESTONES } from './engines/tesseract';
 import { sound } from './engines/audio';
 import { PROFILE } from './data/profile';
 import { PROJECTS, type ProjectArtifact } from './data/projects';
+import {  escapeHtml } from './utils/escape';
 
 // 1. Detect Photosensitive / Reduced-Motion Preference (OS or Saved)
 const osPrefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;

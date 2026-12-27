@@ -9,6 +9,7 @@ import {
   type AnalyzedSentence,
   type RhetoricalSection,
 } from '../sandboxes/citation-worthiness';
+import { escapeHtml } from '../utils/escape';
 
 const SAMPLE_DRAFT = [
   '## Introduction',
@@ -74,7 +75,7 @@ function renderRefCard(item: CheckedReference, idx: number): string {
         <span class="px-2 py-0.5 ${badgeStyle}">${badgeText}</span>
         <span class="text-white/40">#${idx + 1}</span>
       </div>
-      <p class="text-white/55 text-[11px] italic">&ldquo;${item.raw}&rdquo;</p>
+      <p class="text-white/55 text-[11px] italic">&ldquo;${escapeHtml(item.raw)}&rdquo;</p>
       <p class="text-white font-medium">${item.headline}</p>
       <p class="text-white/70">${item.explanation}</p>
       ${
@@ -170,7 +171,7 @@ function renderSentenceCard(s: AnalyzedSentence): string {
             : ''
         }
       </div>
-      <p class="text-white/90 leading-relaxed">&ldquo;${s.text}&rdquo;</p>
+      <p class="text-white/90 leading-relaxed">&ldquo;${escapeHtml(s.text)}&rdquo;</p>
       <p class="text-[11px] text-white/55">${s.reasonCode}</p>
       <div id="cand-${s.id}" class="hidden border-t border-white/10 pt-2 space-y-1.5 text-[11px]"></div>
     </div>`;

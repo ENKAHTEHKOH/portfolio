@@ -5,6 +5,7 @@ import {
   type EnergyCurve,
   type SequencedStep,
 } from '../sandboxes/crate-sequencer';
+import { escapeHtml } from '../utils/escape';
 
 const queryInput = document.getElementById('crate-query') as HTMLInputElement | null;
 const curveSelect = document.getElementById('crate-curve') as HTMLSelectElement | null;
@@ -65,10 +66,10 @@ function renderSetlist(): void {
               }
               <div class="space-y-0.5">
                 <div class="font-mono text-[10px] text-white/45">
-                  #${String(step.position).padStart(2, '0')} &middot; ${t.genre}${t.releaseYear ? ` &middot; ${t.releaseYear}` : ''}${(t as any).isrc ? ` &middot; ISRC: ${(t as any).isrc}` : ''}
+                  #${String(step.position).padStart(2, '0')} &middot; ${escapeHtml(t.genre)}${t.releaseYear ? ` &middot; ${t.releaseYear}` : ''}${(t as any).isrc ? ` &middot; ISRC: ${(t as any).isrc}` : ''}
                 </div>
-                <div class="text-white font-medium text-sm">${t.title}</div>
-                <div class="text-white/65">${t.artist}</div>
+                <div class="text-white font-medium text-sm">${escapeHtml(t.title)}</div>
+                <div class="text-white/65">${escapeHtml(t.artist)}</div>
               </div>
             </div>
 
